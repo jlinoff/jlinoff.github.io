@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.11" />
+  <meta name="generator" content="pandoc 3.14" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>PAM - help</title>
   <style>
@@ -10,6 +10,12 @@
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
     */
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -92,7 +98,27 @@
     code span.va { color: #19177c; } /* Variable */
     code span.vs { color: #4070a0; } /* VerbatimString */
     code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
-  </style>
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }  </style>
   <link rel="stylesheet" href="index.css" />
 </head>
 <body>
@@ -140,7 +166,7 @@ the on-line help is generated.</p>
 </tr>
 <tr>
 <td>Version</td>
-<td><code>2.5.2</code></td>
+<td><code>2.5.3</code></td>
 </tr>
 <tr>
 <td>Bootstrap Version</td>
@@ -148,11 +174,11 @@ the on-line help is generated.</p>
 </tr>
 <tr>
 <td>Build</td>
-<td><code>2026-09-16 15:16:49 -0700</code></td>
+<td><code>2026-12-18 22:14:41 -0800</code></td>
 </tr>
 <tr>
 <td>GitCommitId</td>
-<td><code>e94b1a9</code></td>
+<td><code>c243f76</code></td>
 </tr>
 <tr>
 <td>GitBranch</td>
@@ -741,7 +767,7 @@ contents <em>if a strong password was used</em>.</p>
 <p><strong>Note for existing users:</strong> PAM v1 files used a lower
 iteration count and had a salt entropy bug. If you have v1 files,
 re-save them in PAM to upgrade them to the v2 format. See <a
-href="./MIGRATION.md">MIGRATION.md</a> for details.</p>
+href="./migration.html">MIGRATION.md</a> for details.</p>
 </blockquote>
 <p>Passwords like <em><q>secret</q></em> or <em><q>password123</q></em>
 or any other password that can be found in freely available password
@@ -1379,6 +1405,11 @@ different types of passwords: cryptic and memorable.</p>
 <h3 id="cryptic-passwords">Cryptic Passwords</h3>
 <p>Cryptic passwords consist of letters, digits and special
 characters.</p>
+<p>Every generated cryptic password contains at least one lower case
+letter, upper case letter, digit and special character, so it meets the
+<q>must contain</q> rules many sites impose. <em>PAM</em> also never
+generates a cryptic password that its own strength check would flag as
+weak.</p>
 <p>Here is an example: <code>'N5yAb!XfGa3vELPsK95K4/AAz8mts'</code>.</p>
 <p>Cryptic passwords tend to be hard to memorize for most people.</p>
 <p>They are perfect for cases where you don’t have to type the password
@@ -2640,7 +2671,7 @@ Word selection used <code>Math.random()</code>, which is not a
 cryptographic generator, so the entropy figures in this section did not
 hold for them. If a memorable password from an earlier version protects
 something that matters, regenerate it. Cryptic passwords were never
-affected. See <code>RELEASE_NOTES_v2.4.1.md</code>.</p>
+affected. See <code>docs/release-notes/v2.4.1.md</code>.</p>
 </blockquote>
 <p><strong>Nothing is sent until you ask.</strong> Opening the report
 does not contact anyone; the requests begin when you press
@@ -3377,7 +3408,7 @@ habit than saving a plaintext export when all you want is to look.</p>
 (April 2026), load them in PAM and re-save them before attempting
 command-line operations. v1 files used a different key derivation that
 is both weaker and harder to replicate outside the browser. See <a
-href="./MIGRATION.md">MIGRATION.md</a> for details.</p>
+href="./migration.html">MIGRATION.md</a> for details.</p>
 </blockquote>
 <p>The v2 file format is structured as follows:</p>
 <pre><code>&quot;PAMv2:&quot; + Base64( [16-byte salt] [16-byte IV] [ciphertext] )</code></pre>
@@ -3437,7 +3468,7 @@ extended difficulties getting it to work reliably it was replaced with
 vanilla Selenium, which has proven stable throughout the rewrite.</p>
 <p>Not only that but I wrote my own little, lightweight javascript
 library to provide a limited functional interface to make coding HTML
-DOM constructs easier. See the <a href="www/js/lib.js">www/js/lib.js</a>
+DOM constructs easier. See the <a href="../js/lib.js">www/js/lib.js</a>
 source code module.</p>
 <h3 id="license">License</h3>
 <p><em>PAM</em> is free and open-source (FOSS) software that licensed

@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.11" />
+  <meta name="generator" content="pandoc 3.14" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>PAM - Security</title>
   <style>
@@ -10,6 +10,12 @@
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
     */
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -27,7 +33,27 @@
       vertical-align: middle;
     }
     q { quotes: "“" "”" "‘" "’"; }
-  </style>
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }  </style>
   <link rel="stylesheet" href="index.css" />
 </head>
 <body>
@@ -204,7 +230,7 @@ reload behaviour causing excessive re-entry friction;
 — default changed back to <code>session</code>; per-device
 <code>pamCacheStrategy</code> persistence introduced so the user’s
 choice survives reloads without being tied to the PAM file default. -
-v1.3.1 — BUG-002 fixed: password was stored in the wrong storage bucket
+v2.0.9 — BUG-002 fixed: password was stored in the wrong storage bucket
 when the loaded file’s <code>filePassCache</code> pref differed from the
 startup default. Manifested as lost password on iOS PWA relaunch when
 the file specified <code>local</code> but the device had no prior
@@ -228,10 +254,10 @@ salt entropy.</li>
 </ol>
 <p>Both bugs define the key derivation for all existing v1 files. Fixing
 them requires a new file format (v2).</p>
-<p><strong>Migration:</strong> v2 format support is planned for PAM
-v1.3. The migration is non-breaking — v1 files can always be decrypted;
-users choose when to re-save in v2 format. See <code>MIGRATION.md</code>
-(published with v2.0).</p>
+<p><strong>Migration:</strong> the v2 format shipped in PAM 2.0.0. PAM
+2.0 and later always write v2 and can still decrypt v1 files, so
+migration is non-breaking: load a v1 file and save it once. See <a
+href="./migration.html">MIGRATION.md</a>.</p>
 <hr />
 <h2 id="sec-006-preferences-lock-password">SEC-006 — Preferences lock
 password</h2>
