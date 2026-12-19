@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.14" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>PAM - Migration</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }  </style>
+  <link rel="stylesheet" href="index.css" />
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">PAM - Migration</h1>
+</header>
+<p><a href="../index.html">&lt;- Back to PAM</a></p>
+<hr />
+<h1 id="pam-encryption-migration-guide">PAM Encryption Migration
+Guide</h1>
+<h2 id="overview">Overview</h2>
+<p>PAM 2.0 introduces a new encryption format (v2) that fixes two
+weaknesses in the original format (v1). This document explains what
+changed, the practical risk, how migration works, and what happens if
+you use an older version of PAM.</p>
+<hr />
+<h2 id="what-changed">What changed</h2>
+<h3 id="v1-weaknesses-pam-2.0">v1 weaknesses (PAM &lt; 2.0)</h3>
+<p>Two bugs in the v1 key derivation reduce the cost of a brute-force
+attack:</p>
+<p><strong>1. Salt entropy bug.</strong> The random salt bytes were
+passed through <code>TextEncoder.encode()</code>, which calls
+<code>.toString()</code> on the array first. This produces an ASCII
+string like <code>"0,34,211,96,..."</code> instead of raw bytes. A
+16-byte random salt theoretically has 128 bits of entropy; after this
+transformation the effective entropy is dramatically lower because the
+output is constrained to decimal digit characters and commas.</p>
+<p><strong>2. Low PBKDF2 iteration count.</strong> v1 uses 100,000
+iterations. NIST SP 800-132 (2023) and OWASP currently recommend ≥
+600,000 iterations for PBKDF2-SHA-256 used in password hashing.</p>
+<h3 id="v2-improvements-pam-2.0">v2 improvements (PAM 2.0+)</h3>
+<ul>
+<li>Salt is used as raw bytes — no TextEncoder transformation</li>
+<li>600,000 PBKDF2-SHA-256 iterations</li>
+<li>Files are prefixed with <code>PAMv2:</code> for unambiguous format
+detection</li>
+</ul>
+<hr />
+<h2 id="practical-risk-assessment">Practical risk assessment</h2>
+<p><strong>If your master password is strong (≥ 16 random characters or
+a memorable passphrase of equivalent entropy), your v1 files are not
+immediately exploitable in practice.</strong> The weaknesses reduce the
+cost of a brute-force attack but do not make a strong password trivially
+breakable. An attacker would still need to:</p>
+<ol type="1">
+<li>Obtain your encrypted <code>.pam</code> file</li>
+<li>Mount a sustained offline brute-force attack with significant
+compute resources</li>
+</ol>
+<p><strong>If your master password is weak (short, dictionary word,
+predictable), you should treat your v1 files as potentially compromised
+regardless of these issues and change your password immediately after
+migrating.</strong></p>
+<p>The right response to the v1 weaknesses is to migrate when convenient
+— not to panic.</p>
+<hr />
+<h2 id="how-to-migrate">How to migrate</h2>
+<p>Migration is automatic and requires no user action beyond a normal
+save:</p>
+<ol type="1">
+<li>Open PAM 2.0 or later</li>
+<li>Load your existing file (enter your master password — v1 files
+decrypt fine)</li>
+<li>Click <strong>Save File</strong> (enter your master password)</li>
+</ol>
+<p>Your file is now saved in v2 format. PAM 2.0 always writes v2 — there
+is no preference to change and no format selection required.</p>
+<hr />
+<h2 id="backward-compatibility">Backward compatibility</h2>
+<p><strong>v1 files are readable by PAM 2.0 forever.</strong> The v1
+decrypt path is permanently retained in all future versions. You will
+never be unable to open an existing file because you upgraded PAM.</p>
+<p><strong>v2 files require PAM 2.0 or later.</strong> If you need to
+open a v2 file with an older version of PAM (e.g. 1.3.0 or earlier), use
+<code>git checkout v1.3.0 &amp;&amp; make run</code> to run the last
+pre-2.0 release locally. The older version will report a decryption
+failure when it encounters the <code>PAMv2:</code> prefix — this is
+expected and not a sign of file corruption.</p>
+<hr />
+<h2 id="timeline">Timeline</h2>
+<table>
+<colgroup>
+<col style="width: 52%" />
+<col style="width: 47%" />
+</colgroup>
+<thead>
+<tr>
+<th>Version</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PAM &lt; 2.0</td>
+<td>v1 format only. 100k PBKDF2 iterations, salt entropy bug.</td>
+</tr>
+<tr>
+<td>PAM 2.0</td>
+<td>v2 format always written on save. v1 files always readable.</td>
+</tr>
+<tr>
+<td>PAM 2.1</td>
+<td>v1 encrypt path removed from code (≥ 1 year post-2.0). v1 decrypt
+retained permanently.</td>
+</tr>
+</tbody>
+</table>
+</body>
+</html>
