@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.14" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>PAM - Architecture</title>
   <style>
@@ -63,7 +63,7 @@
         color: #aaaaaa;
       }
     pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
-    div.sourceCode
+    div.sourceCode, :not(pre) > code.sourceCode
       {   }
     @media screen {
     pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
@@ -97,27 +97,7 @@
     code span.va { color: #19177c; } /* Variable */
     code span.vs { color: #4070a0; } /* VerbatimString */
     code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
-      }
-    }  </style>
+  </style>
   <link rel="stylesheet" href="index.css" />
 </head>
 <body>
@@ -155,6 +135,7 @@ which modules import which (arrows point from importer to importee).</p>
 ├── prefs.js            (preferences model + UI)
 │   ├── prefs-model.js  (pure data: getDefaultPrefs, VALID_FIELD_TYPES, hashPrefsPassword)
 │   ├── field.js        (record field rendering + editing)
+│   │   └── markdown.js (escape-first markdown renderer for the textarea view toggle)
 │   ├── save.js         (file save)
 │   ├── load.js         (file load)
 │   └── main.js         ← circular (updateHtmlRenderingIndicator)
@@ -325,17 +306,38 @@ which return the found element(s).</p>
 separate JavaScript data store. Each record is a Bootstrap accordion
 item:</p>
 <pre><code>.accordion-item
-  .accordion-button              ← title; x-active attribute tracks active/inactive state
+  .accordion-button              ← data-title holds the title; x-active tracks
+                                   active/inactive; data-unknown-keys (optional)
+                                   holds record keys PAM does not manage
+    .x-inactive-marker           ← display only, present when inactive
   .accordion-collapse
     .accordion-body
       .row  (one per field)
-        .x-fld-name              ← field name (div)
-        .x-fld-value             ← field value (div); carries data-fld-type and
-                                   data-fld-raw-value attributes</code></pre>
+        .x-fld-name              ← field name (div, set as text)
+        .x-fld-value             ← field value (div); carries data-fld-type,
+                                   data-fld-raw-value and, optionally,
+                                   data-fld-unknown-keys</code></pre>
 <p>When saving, <code>convertInternalDataToJSON()</code> in
 <code>save.js</code> walks this DOM structure and serialises it to JSON.
 When loading, <code>load.js</code> reconstructs the DOM from the
 JSON.</p>
+<p><strong>Display is not storage.</strong> The visible contents of
+these elements are for display only. Code that needs a title, name or
+value reads the stored copy: <code>getRecordTitle()</code> (record.js)
+for titles, <code>textContent</code> for field names, and
+<code>data-fld-raw-value</code> for values of every type. Never read
+<code>innerHTML</code>: before v2.5.4 titles, names and plain-text
+values were read back as HTML, so saving changed <code>R&amp;D</code> to
+<code>R&amp;amp;D</code>. Anything that builds HTML from record data
+passes it through <code>escapeHtml()</code> (utils.js) first.</p>
+<p><strong>Unknown keys.</strong> <code>RECORD_KEYS</code> (record.js)
+and <code>FIELD_KEYS</code> (field.js) list the keys PAM manages. Any
+other key on a record or field is captured on load by
+<code>unknownKeysJSON()</code>, carried through the Edit and Clone
+dialogues, and written back by <code>restoreUnknownKeys()</code> (both
+in utils.js). Unknown preferences are kept because prefs are copied
+wholesale. Unknown top-level and <code>meta</code> keys are not kept:
+they are outside the integrity digest.</p>
 <h3 id="field-types">Field types</h3>
 <p>Defined in <code>prefs-model.js</code> as
 <code>VALID_FIELD_TYPES</code>:</p>
@@ -381,7 +383,8 @@ JSON.</p>
 </tr>
 <tr>
 <td><code>textarea</code></td>
-<td>Monospace pre-formatted block</td>
+<td>Monospace pre-formatted block, with a markdown view toggle (display
+only, see <code>markdown.js</code>)</td>
 </tr>
 <tr>
 <td><code>html</code></td>
@@ -391,6 +394,10 @@ when <code>allowHtmlFieldRendering</code> is enabled (see
 </tr>
 </tbody>
 </table>
+<p>A type not in <code>VALID_FIELD_TYPES</code> (written by a newer
+version) is shown pre-formatted and saved unchanged. The edit dialogue
+gives it a read-only textarea and saves it from
+<code>data-fld-raw-value</code>, so it is never altered.</p>
 <h3 id="preferences">Preferences</h3>
 <p>Preferences are stored in <code>window.prefs</code>, initialised by
 <code>initPrefs()</code> in <code>prefs.js</code> using

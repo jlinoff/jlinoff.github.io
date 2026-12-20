@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.14" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>PAM - help</title>
   <style>
@@ -64,7 +64,7 @@
         color: #aaaaaa;
       }
     pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
-    div.sourceCode
+    div.sourceCode, :not(pre) > code.sourceCode
       {   }
     @media screen {
     pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
@@ -98,27 +98,7 @@
     code span.va { color: #19177c; } /* Variable */
     code span.vs { color: #4070a0; } /* VerbatimString */
     code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
-      }
-    }  </style>
+  </style>
   <link rel="stylesheet" href="index.css" />
 </head>
 <body>
@@ -166,7 +146,7 @@ the on-line help is generated.</p>
 </tr>
 <tr>
 <td>Version</td>
-<td><code>2.5.3</code></td>
+<td><code>2.5.4</code></td>
 </tr>
 <tr>
 <td>Bootstrap Version</td>
@@ -174,11 +154,11 @@ the on-line help is generated.</p>
 </tr>
 <tr>
 <td>Build</td>
-<td><code>2026-12-18 22:14:41 -0800</code></td>
+<td><code>2026-12-19 16:37:56 -0800</code></td>
 </tr>
 <tr>
 <td>GitCommitId</td>
-<td><code>c243f76</code></td>
+<td><code>3ce50ea</code></td>
 </tr>
 <tr>
 <td>GitBranch</td>
@@ -256,6 +236,9 @@ Record</a></li>
 <li><a href="#fields">Fields</a>
 <ul>
 <li><a href="#field-types">Field Types</a></li>
+<li><a href="#markdown-view">Markdown View</a></li>
+<li><a href="#fields-from-a-newer-version">Fields from a Newer
+Version</a></li>
 <li><a href="#custom-fields">Custom Fields</a></li>
 </ul></li>
 <li><a href="#password-fields">Password Fields</a>
@@ -1347,7 +1330,9 @@ number like <q>12345678</q>.</td>
 <tr>
 <td>textarea</td>
 <td>A multi-line text box. A typical usage might be a note or a list of
-recipe ingredients.</td>
+recipe ingredients. It is shown exactly as typed, and a markdown button
+can show it formatted instead (see <a href="#markdown-view">Markdown
+View</a>).</td>
 </tr>
 <tr>
 <td>url</td>
@@ -1368,6 +1353,102 @@ directly from input element description <a
 href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input">here</a>,
 the separate textarea element is described <a
 href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLTextAreaElement">here</a>.</p>
+<p>Whatever the type, PAM stores and shows field values, field names and
+record titles exactly as typed. Characters such as <code>&amp;</code>,
+<code>&lt;</code> and <code>&gt;</code> are ordinary text: they are
+never treated as HTML, except in an <em><q>html</q></em> field when <a
+href="#allow-html-field-rendering">Allow HTML Field Rendering</a> is
+on.</p>
+<h3 id="markdown-view">Markdown View</h3>
+<p>Every <em><q>textarea</q></em> field has a markdown button
+(<strong>M↓</strong>) next to its copy button. It works like the eye
+button on a password field: click or tap it once to see the note
+formatted as markdown, and again to go back to the plain text.</p>
+<p>The button only changes how the note looks. It does not change the
+record, it is not saved, and every record opens showing the plain text.
+The field’s copy button always copies the plain text as stored. Notes
+are still plain text in the file, so older versions of PAM and the
+command-line tools see exactly what you typed.</p>
+<p>Markdown is most useful for small tables, such as backup codes:</p>
+<pre><code>| code      | used |
+|-----------|:----:|
+| 1111-2222 | no   |
+| 3333-4444 | yes  |</code></pre>
+<p>In the formatted view each table cell has its own small copy button.
+Notes often hold several values that are each used on their own, such as
+backup codes, account numbers, or security questions and answers, and
+selecting one cell by hand in a table is fiddly, especially on a touch
+screen, where the selection tends to grab the whole row or stop at a
+dash. The button copies exactly that cell’s stored text (including any
+markdown in it, such as <code>**</code>), with no stray spaces. The
+buttons are drawn faintly so they do not crowd the values; they brighten
+when the pointer is over the cell, and on touch screens they can be
+tapped as they are.</p>
+<p>PAM formats only a small part of markdown:</p>
+<table>
+<colgroup>
+<col style="width: 53%" />
+<col style="width: 46%" />
+</colgroup>
+<thead>
+<tr>
+<th>Markdown</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tables</td>
+<td>cells separated by vertical bars (|), with a line of dashes
+(<code>---</code>) under the header row; <code>:--</code>,
+<code>:-:</code> and <code>--:</code> align a column left, centre or
+right; a backslash before a bar (\|) puts the bar inside the cell</td>
+</tr>
+<tr>
+<td>Headings</td>
+<td><code># Heading</code> to <code>###### Heading</code></td>
+</tr>
+<tr>
+<td>Lists</td>
+<td>lines starting with <code>-</code>, <code>*</code> or
+<code>+</code>, or with <code>1.</code> or <code>1)</code>; one level
+only</td>
+</tr>
+<tr>
+<td>Emphasis</td>
+<td><code>**bold**</code>, <code>*italic*</code>,
+<code>~~strikethrough~~</code></td>
+</tr>
+<tr>
+<td>Code</td>
+<td><code>`inline code`</code> and blocks between lines of three
+backquotes</td>
+</tr>
+<tr>
+<td>Line breaks</td>
+<td>a single line break is kept</td>
+</tr>
+</tbody>
+</table>
+<p>Everything else is shown as plain text. In particular PAM does not
+format HTML, images or links. Images are left out on purpose: a picture
+loaded from a web site would tell that site when you looked at the
+record. Links are left out because a password manager should not turn
+note text into places to click; use a <em><q>url</q></em> field for a
+link.</p>
+<h3 id="fields-from-a-newer-version">Fields from a Newer Version</h3>
+<p>A records file saved by a newer version of PAM may contain a field
+type that this version does not know. PAM shows such a field exactly as
+stored, line breaks included, and saves it back unchanged. It cannot be
+edited in this version: in the edit dialogue it is read-only, with a
+tooltip explaining why. The other fields in the record can still be
+edited, and the field can still be deleted.</p>
+<p>When a file contains such fields, the status line at the bottom of
+the window names their types, and the <a href="#about">About</a>
+dialogue repeats the message.</p>
+<p>Records and fields can also carry extra information written by a
+newer version of PAM, or added by hand when editing a plaintext export.
+PAM keeps it and writes it back unchanged when the file is saved.</p>
 <h3 id="custom-fields">Custom Fields</h3>
 <p>It is oftentimes the case that all of the <em>default</em> record
 fields are not needed for the records you are managing or you may want
@@ -1859,177 +1940,177 @@ Click here to see an example javascript file
 </summary>
 <p>Beware! That the format of this record may change. This is just an
 example that shows how simple the format is.</p>
-<div class="sourceCode" id="cb2"><pre
-class="sourceCode javascript"><code class="sourceCode javascript"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>{</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;meta&quot;</span><span class="op">:</span> {</span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;date-saved&quot;</span><span class="op">:</span> <span class="st">&quot;2022-05-01T20:50:29.125Z&quot;</span><span class="op">,</span></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;format-version&quot;</span><span class="op">:</span> <span class="st">&quot;1.0.0&quot;</span></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  }<span class="op">,</span></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;prefs&quot;</span><span class="op">:</span> {</span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;passwordRangeLengthDefault&quot;</span><span class="op">:</span> <span class="dv">30</span><span class="op">,</span></span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;passwordRangeMinLength&quot;</span><span class="op">:</span> <span class="dv">12</span><span class="op">,</span></span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;passwordRangeMaxLength&quot;</span><span class="op">:</span> <span class="dv">32</span><span class="op">,</span></span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;memorablePasswordWordSeparator&quot;</span><span class="op">:</span> <span class="st">&quot;/&quot;</span><span class="op">,</span></span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;memorablePasswordMinWordLength&quot;</span><span class="op">:</span> <span class="dv">2</span><span class="op">,</span></span>
-<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;memorablePasswordMinWords&quot;</span><span class="op">:</span> <span class="dv">5</span><span class="op">,</span></span>
-<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;memorablePasswordMaxWords&quot;</span><span class="op">:</span> <span class="dv">5</span><span class="op">,</span></span>
-<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;memorablePasswordMaxTries&quot;</span><span class="op">:</span> <span class="dv">10000</span><span class="op">,</span></span>
-<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;clearBeforeLoad&quot;</span><span class="op">:</span> <span class="kw">true</span><span class="op">,</span></span>
-<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;loadDupStrategy&quot;</span><span class="op">:</span> <span class="st">&quot;ignore&quot;</span></span>
-<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>  }<span class="op">,</span></span>
-<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;records&quot;</span><span class="op">:</span> [</span>
-<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>    {</span>
-<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>      <span class="st">&quot;title&quot;</span><span class="op">:</span> <span class="st">&quot;Amazon&quot;</span><span class="op">,</span></span>
-<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>      <span class="st">&quot;fields&quot;</span><span class="op">:</span> [</span>
-<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>        {</span>
-<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;name&quot;</span><span class="op">:</span> <span class="st">&quot;url&quot;</span><span class="op">,</span></span>
-<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;type&quot;</span><span class="op">:</span> <span class="st">&quot;url&quot;</span><span class="op">,</span></span>
-<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;value&quot;</span><span class="op">:</span> <span class="st">&quot;https://www.amazon.com&quot;</span></span>
-<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>        }<span class="op">,</span></span>
-<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>        {</span>
-<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;name&quot;</span><span class="op">:</span> <span class="st">&quot;username&quot;</span><span class="op">,</span></span>
-<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;type&quot;</span><span class="op">:</span> <span class="st">&quot;text&quot;</span><span class="op">,</span></span>
-<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;value&quot;</span><span class="op">:</span> <span class="st">&quot;pbrain22@protonmail.com&quot;</span></span>
-<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>        }<span class="op">,</span></span>
-<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>        {</span>
-<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;name&quot;</span><span class="op">:</span> <span class="st">&quot;password&quot;</span><span class="op">,</span></span>
-<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;type&quot;</span><span class="op">:</span> <span class="st">&quot;password&quot;</span><span class="op">,</span></span>
-<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;value&quot;</span><span class="op">:</span> <span class="st">&quot;hr5Hn9pqm3u.VqMiALfdN-</span><span class="sc">\&quot;</span><span class="st">&quot;</span></span>
-<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a>        }<span class="op">,</span></span>
-<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a>        {</span>
-<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;name&quot;</span><span class="op">:</span> <span class="st">&quot;note&quot;</span><span class="op">,</span></span>
-<span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;type&quot;</span><span class="op">:</span> <span class="st">&quot;textarea&quot;</span><span class="op">,</span></span>
-<span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;value&quot;</span><span class="op">:</span> <span class="st">&quot;Lorem ipsum dolor sit amet, consectetur adipiscing elit.</span><span class="sc">\n</span><span class="st">Cras sodales elit in metus tempus, ut semper magna finibus.</span><span class="sc">\n</span><span class="st">Donec aliquam elementum velit quis pharetra.</span><span class="sc">\n</span><span class="st">Pellentesque accumsan neque ut massa elementum mollis.</span><span class="sc">\n</span><span class="st">Nulla eget pellentesque est.&quot;</span></span>
-<span id="cb2-41"><a href="#cb2-41" aria-hidden="true" tabindex="-1"></a>        }</span>
-<span id="cb2-42"><a href="#cb2-42" aria-hidden="true" tabindex="-1"></a>      ]</span>
-<span id="cb2-43"><a href="#cb2-43" aria-hidden="true" tabindex="-1"></a>    }<span class="op">,</span></span>
-<span id="cb2-44"><a href="#cb2-44" aria-hidden="true" tabindex="-1"></a>    {</span>
-<span id="cb2-45"><a href="#cb2-45" aria-hidden="true" tabindex="-1"></a>      <span class="st">&quot;title&quot;</span><span class="op">:</span> <span class="st">&quot;Email pbrain22@protonmail.com&quot;</span><span class="op">,</span></span>
-<span id="cb2-46"><a href="#cb2-46" aria-hidden="true" tabindex="-1"></a>      <span class="st">&quot;fields&quot;</span><span class="op">:</span> [</span>
-<span id="cb2-47"><a href="#cb2-47" aria-hidden="true" tabindex="-1"></a>        {</span>
-<span id="cb2-48"><a href="#cb2-48" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;name&quot;</span><span class="op">:</span> <span class="st">&quot;url&quot;</span><span class="op">,</span></span>
-<span id="cb2-49"><a href="#cb2-49" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;type&quot;</span><span class="op">:</span> <span class="st">&quot;url&quot;</span><span class="op">,</span></span>
-<span id="cb2-50"><a href="#cb2-50" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;value&quot;</span><span class="op">:</span> <span class="st">&quot;https://mail.protonmail.com/inbox&quot;</span></span>
-<span id="cb2-51"><a href="#cb2-51" aria-hidden="true" tabindex="-1"></a>        }<span class="op">,</span></span>
-<span id="cb2-52"><a href="#cb2-52" aria-hidden="true" tabindex="-1"></a>        {</span>
-<span id="cb2-53"><a href="#cb2-53" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;name&quot;</span><span class="op">:</span> <span class="st">&quot;login&quot;</span><span class="op">,</span></span>
-<span id="cb2-54"><a href="#cb2-54" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;type&quot;</span><span class="op">:</span> <span class="st">&quot;text&quot;</span><span class="op">,</span></span>
-<span id="cb2-55"><a href="#cb2-55" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;value&quot;</span><span class="op">:</span> <span class="st">&quot;pbrain22&quot;</span></span>
-<span id="cb2-56"><a href="#cb2-56" aria-hidden="true" tabindex="-1"></a>        }<span class="op">,</span></span>
-<span id="cb2-57"><a href="#cb2-57" aria-hidden="true" tabindex="-1"></a>        {</span>
-<span id="cb2-58"><a href="#cb2-58" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;name&quot;</span><span class="op">:</span> <span class="st">&quot;password&quot;</span><span class="op">,</span></span>
-<span id="cb2-59"><a href="#cb2-59" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;type&quot;</span><span class="op">:</span> <span class="st">&quot;password&quot;</span><span class="op">,</span></span>
-<span id="cb2-60"><a href="#cb2-60" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;value&quot;</span><span class="op">:</span> <span class="st">&quot;rHfZ6bihw$g8ra$P4hHD&quot;</span></span>
-<span id="cb2-61"><a href="#cb2-61" aria-hidden="true" tabindex="-1"></a>        }</span>
-<span id="cb2-62"><a href="#cb2-62" aria-hidden="true" tabindex="-1"></a>      ]</span>
-<span id="cb2-63"><a href="#cb2-63" aria-hidden="true" tabindex="-1"></a>    }<span class="op">,</span></span>
-<span id="cb2-64"><a href="#cb2-64" aria-hidden="true" tabindex="-1"></a>    {</span>
-<span id="cb2-65"><a href="#cb2-65" aria-hidden="true" tabindex="-1"></a>      <span class="st">&quot;title&quot;</span><span class="op">:</span> <span class="st">&quot;Facebook&quot;</span><span class="op">,</span></span>
-<span id="cb2-66"><a href="#cb2-66" aria-hidden="true" tabindex="-1"></a>      <span class="st">&quot;fields&quot;</span><span class="op">:</span> [</span>
-<span id="cb2-67"><a href="#cb2-67" aria-hidden="true" tabindex="-1"></a>        {</span>
-<span id="cb2-68"><a href="#cb2-68" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;name&quot;</span><span class="op">:</span> <span class="st">&quot;url&quot;</span><span class="op">,</span></span>
-<span id="cb2-69"><a href="#cb2-69" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;type&quot;</span><span class="op">:</span> <span class="st">&quot;url&quot;</span><span class="op">,</span></span>
-<span id="cb2-70"><a href="#cb2-70" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;value&quot;</span><span class="op">:</span> <span class="st">&quot;https://facebook.com&quot;</span></span>
-<span id="cb2-71"><a href="#cb2-71" aria-hidden="true" tabindex="-1"></a>        }<span class="op">,</span></span>
-<span id="cb2-72"><a href="#cb2-72" aria-hidden="true" tabindex="-1"></a>        {</span>
-<span id="cb2-73"><a href="#cb2-73" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;name&quot;</span><span class="op">:</span> <span class="st">&quot;login&quot;</span><span class="op">,</span></span>
-<span id="cb2-74"><a href="#cb2-74" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;type&quot;</span><span class="op">:</span> <span class="st">&quot;text&quot;</span><span class="op">,</span></span>
-<span id="cb2-75"><a href="#cb2-75" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;value&quot;</span><span class="op">:</span> <span class="st">&quot;pbrain22@gmail.com&quot;</span></span>
-<span id="cb2-76"><a href="#cb2-76" aria-hidden="true" tabindex="-1"></a>        }<span class="op">,</span></span>
-<span id="cb2-77"><a href="#cb2-77" aria-hidden="true" tabindex="-1"></a>        {</span>
-<span id="cb2-78"><a href="#cb2-78" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;name&quot;</span><span class="op">:</span> <span class="st">&quot;password&quot;</span><span class="op">,</span></span>
-<span id="cb2-79"><a href="#cb2-79" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;type&quot;</span><span class="op">:</span> <span class="st">&quot;password&quot;</span><span class="op">,</span></span>
-<span id="cb2-80"><a href="#cb2-80" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;value&quot;</span><span class="op">:</span> <span class="st">&quot;dOa#DirgJge67okTKtEzp.LSl&quot;</span></span>
-<span id="cb2-81"><a href="#cb2-81" aria-hidden="true" tabindex="-1"></a>        }</span>
-<span id="cb2-82"><a href="#cb2-82" aria-hidden="true" tabindex="-1"></a>      ]</span>
-<span id="cb2-83"><a href="#cb2-83" aria-hidden="true" tabindex="-1"></a>    }<span class="op">,</span></span>
-<span id="cb2-84"><a href="#cb2-84" aria-hidden="true" tabindex="-1"></a>    {</span>
-<span id="cb2-85"><a href="#cb2-85" aria-hidden="true" tabindex="-1"></a>      <span class="st">&quot;title&quot;</span><span class="op">:</span> <span class="st">&quot;GitHub&quot;</span><span class="op">,</span></span>
-<span id="cb2-86"><a href="#cb2-86" aria-hidden="true" tabindex="-1"></a>      <span class="st">&quot;fields&quot;</span><span class="op">:</span> [</span>
-<span id="cb2-87"><a href="#cb2-87" aria-hidden="true" tabindex="-1"></a>        {</span>
-<span id="cb2-88"><a href="#cb2-88" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;name&quot;</span><span class="op">:</span> <span class="st">&quot;url&quot;</span><span class="op">,</span></span>
-<span id="cb2-89"><a href="#cb2-89" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;type&quot;</span><span class="op">:</span> <span class="st">&quot;url&quot;</span><span class="op">,</span></span>
-<span id="cb2-90"><a href="#cb2-90" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;value&quot;</span><span class="op">:</span> <span class="st">&quot;https://github.com&quot;</span></span>
-<span id="cb2-91"><a href="#cb2-91" aria-hidden="true" tabindex="-1"></a>        }<span class="op">,</span></span>
-<span id="cb2-92"><a href="#cb2-92" aria-hidden="true" tabindex="-1"></a>        {</span>
-<span id="cb2-93"><a href="#cb2-93" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;name&quot;</span><span class="op">:</span> <span class="st">&quot;login&quot;</span><span class="op">,</span></span>
-<span id="cb2-94"><a href="#cb2-94" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;type&quot;</span><span class="op">:</span> <span class="st">&quot;text&quot;</span><span class="op">,</span></span>
-<span id="cb2-95"><a href="#cb2-95" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;value&quot;</span><span class="op">:</span> <span class="st">&quot;pbrain22&quot;</span></span>
-<span id="cb2-96"><a href="#cb2-96" aria-hidden="true" tabindex="-1"></a>        }<span class="op">,</span></span>
-<span id="cb2-97"><a href="#cb2-97" aria-hidden="true" tabindex="-1"></a>        {</span>
-<span id="cb2-98"><a href="#cb2-98" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;name&quot;</span><span class="op">:</span> <span class="st">&quot;password&quot;</span><span class="op">,</span></span>
-<span id="cb2-99"><a href="#cb2-99" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;type&quot;</span><span class="op">:</span> <span class="st">&quot;password&quot;</span><span class="op">,</span></span>
-<span id="cb2-100"><a href="#cb2-100" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;value&quot;</span><span class="op">:</span> <span class="st">&quot;Aq7GdcOmYWVkyHEWEk6fBeJzm&quot;</span></span>
-<span id="cb2-101"><a href="#cb2-101" aria-hidden="true" tabindex="-1"></a>        }</span>
-<span id="cb2-102"><a href="#cb2-102" aria-hidden="true" tabindex="-1"></a>      ]</span>
-<span id="cb2-103"><a href="#cb2-103" aria-hidden="true" tabindex="-1"></a>    }<span class="op">,</span></span>
-<span id="cb2-104"><a href="#cb2-104" aria-hidden="true" tabindex="-1"></a>    {</span>
-<span id="cb2-105"><a href="#cb2-105" aria-hidden="true" tabindex="-1"></a>      <span class="st">&quot;title&quot;</span><span class="op">:</span> <span class="st">&quot;Google&quot;</span><span class="op">,</span></span>
-<span id="cb2-106"><a href="#cb2-106" aria-hidden="true" tabindex="-1"></a>      <span class="st">&quot;fields&quot;</span><span class="op">:</span> [</span>
-<span id="cb2-107"><a href="#cb2-107" aria-hidden="true" tabindex="-1"></a>        {</span>
-<span id="cb2-108"><a href="#cb2-108" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;name&quot;</span><span class="op">:</span> <span class="st">&quot;url&quot;</span><span class="op">,</span></span>
-<span id="cb2-109"><a href="#cb2-109" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;type&quot;</span><span class="op">:</span> <span class="st">&quot;url&quot;</span><span class="op">,</span></span>
-<span id="cb2-110"><a href="#cb2-110" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;value&quot;</span><span class="op">:</span> <span class="st">&quot;https://google.com&quot;</span></span>
-<span id="cb2-111"><a href="#cb2-111" aria-hidden="true" tabindex="-1"></a>        }<span class="op">,</span></span>
-<span id="cb2-112"><a href="#cb2-112" aria-hidden="true" tabindex="-1"></a>        {</span>
-<span id="cb2-113"><a href="#cb2-113" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;name&quot;</span><span class="op">:</span> <span class="st">&quot;login&quot;</span><span class="op">,</span></span>
-<span id="cb2-114"><a href="#cb2-114" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;type&quot;</span><span class="op">:</span> <span class="st">&quot;text&quot;</span><span class="op">,</span></span>
-<span id="cb2-115"><a href="#cb2-115" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;value&quot;</span><span class="op">:</span> <span class="st">&quot;pbrain22@gmail.com&quot;</span></span>
-<span id="cb2-116"><a href="#cb2-116" aria-hidden="true" tabindex="-1"></a>        }<span class="op">,</span></span>
-<span id="cb2-117"><a href="#cb2-117" aria-hidden="true" tabindex="-1"></a>        {</span>
-<span id="cb2-118"><a href="#cb2-118" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;name&quot;</span><span class="op">:</span> <span class="st">&quot;password&quot;</span><span class="op">,</span></span>
-<span id="cb2-119"><a href="#cb2-119" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;type&quot;</span><span class="op">:</span> <span class="st">&quot;password&quot;</span><span class="op">,</span></span>
-<span id="cb2-120"><a href="#cb2-120" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;value&quot;</span><span class="op">:</span> <span class="st">&quot;NIJMeb8OfXEfshOG$db!&quot;</span></span>
-<span id="cb2-121"><a href="#cb2-121" aria-hidden="true" tabindex="-1"></a>        }<span class="op">,</span></span>
-<span id="cb2-122"><a href="#cb2-122" aria-hidden="true" tabindex="-1"></a>        {</span>
-<span id="cb2-123"><a href="#cb2-123" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;name&quot;</span><span class="op">:</span> <span class="st">&quot;note&quot;</span><span class="op">,</span></span>
-<span id="cb2-124"><a href="#cb2-124" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;type&quot;</span><span class="op">:</span> <span class="st">&quot;textarea&quot;</span><span class="op">,</span></span>
-<span id="cb2-125"><a href="#cb2-125" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;value&quot;</span><span class="op">:</span> <span class="st">&quot;This is my primary email address.</span><span class="sc">\n</span><span class="st">security question:</span><span class="sc">\n</span><span class="st">&gt; what is a photon? gauge-boson&quot;</span></span>
-<span id="cb2-126"><a href="#cb2-126" aria-hidden="true" tabindex="-1"></a>        }</span>
-<span id="cb2-127"><a href="#cb2-127" aria-hidden="true" tabindex="-1"></a>      ]</span>
-<span id="cb2-128"><a href="#cb2-128" aria-hidden="true" tabindex="-1"></a>    }<span class="op">,</span></span>
-<span id="cb2-129"><a href="#cb2-129" aria-hidden="true" tabindex="-1"></a>    {</span>
-<span id="cb2-130"><a href="#cb2-130" aria-hidden="true" tabindex="-1"></a>      <span class="st">&quot;title&quot;</span><span class="op">:</span> <span class="st">&quot;Netflix&quot;</span><span class="op">,</span></span>
-<span id="cb2-131"><a href="#cb2-131" aria-hidden="true" tabindex="-1"></a>      <span class="st">&quot;fields&quot;</span><span class="op">:</span> [</span>
-<span id="cb2-132"><a href="#cb2-132" aria-hidden="true" tabindex="-1"></a>        {</span>
-<span id="cb2-133"><a href="#cb2-133" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;name&quot;</span><span class="op">:</span> <span class="st">&quot;url&quot;</span><span class="op">,</span></span>
-<span id="cb2-134"><a href="#cb2-134" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;type&quot;</span><span class="op">:</span> <span class="st">&quot;url&quot;</span><span class="op">,</span></span>
-<span id="cb2-135"><a href="#cb2-135" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;value&quot;</span><span class="op">:</span> <span class="st">&quot;http://netflix.com&quot;</span></span>
-<span id="cb2-136"><a href="#cb2-136" aria-hidden="true" tabindex="-1"></a>        }<span class="op">,</span></span>
-<span id="cb2-137"><a href="#cb2-137" aria-hidden="true" tabindex="-1"></a>        {</span>
-<span id="cb2-138"><a href="#cb2-138" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;name&quot;</span><span class="op">:</span> <span class="st">&quot;login&quot;</span><span class="op">,</span></span>
-<span id="cb2-139"><a href="#cb2-139" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;type&quot;</span><span class="op">:</span> <span class="st">&quot;text&quot;</span><span class="op">,</span></span>
-<span id="cb2-140"><a href="#cb2-140" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;value&quot;</span><span class="op">:</span> <span class="st">&quot;pbrain22@gmail.com&quot;</span></span>
-<span id="cb2-141"><a href="#cb2-141" aria-hidden="true" tabindex="-1"></a>        }<span class="op">,</span></span>
-<span id="cb2-142"><a href="#cb2-142" aria-hidden="true" tabindex="-1"></a>        {</span>
-<span id="cb2-143"><a href="#cb2-143" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;name&quot;</span><span class="op">:</span> <span class="st">&quot;password&quot;</span><span class="op">,</span></span>
-<span id="cb2-144"><a href="#cb2-144" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;type&quot;</span><span class="op">:</span> <span class="st">&quot;password&quot;</span><span class="op">,</span></span>
-<span id="cb2-145"><a href="#cb2-145" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;value&quot;</span><span class="op">:</span> <span class="st">&quot;cGwJ$NPQ4SsI#haEsFRD&quot;</span></span>
-<span id="cb2-146"><a href="#cb2-146" aria-hidden="true" tabindex="-1"></a>        }</span>
-<span id="cb2-147"><a href="#cb2-147" aria-hidden="true" tabindex="-1"></a>      ]</span>
-<span id="cb2-148"><a href="#cb2-148" aria-hidden="true" tabindex="-1"></a>    }<span class="op">,</span></span>
-<span id="cb2-149"><a href="#cb2-149" aria-hidden="true" tabindex="-1"></a>    {</span>
-<span id="cb2-150"><a href="#cb2-150" aria-hidden="true" tabindex="-1"></a>      <span class="st">&quot;title&quot;</span><span class="op">:</span> <span class="st">&quot;StackExchange (StackOverflow)&quot;</span><span class="op">,</span></span>
-<span id="cb2-151"><a href="#cb2-151" aria-hidden="true" tabindex="-1"></a>      <span class="st">&quot;fields&quot;</span><span class="op">:</span> [</span>
-<span id="cb2-152"><a href="#cb2-152" aria-hidden="true" tabindex="-1"></a>        {</span>
-<span id="cb2-153"><a href="#cb2-153" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;name&quot;</span><span class="op">:</span> <span class="st">&quot;url&quot;</span><span class="op">,</span></span>
-<span id="cb2-154"><a href="#cb2-154" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;type&quot;</span><span class="op">:</span> <span class="st">&quot;url&quot;</span><span class="op">,</span></span>
-<span id="cb2-155"><a href="#cb2-155" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;value&quot;</span><span class="op">:</span> <span class="st">&quot;https://stackoverflow.com&quot;</span></span>
-<span id="cb2-156"><a href="#cb2-156" aria-hidden="true" tabindex="-1"></a>        }<span class="op">,</span></span>
-<span id="cb2-157"><a href="#cb2-157" aria-hidden="true" tabindex="-1"></a>        {</span>
-<span id="cb2-158"><a href="#cb2-158" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;name&quot;</span><span class="op">:</span> <span class="st">&quot;login&quot;</span><span class="op">,</span></span>
-<span id="cb2-159"><a href="#cb2-159" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;type&quot;</span><span class="op">:</span> <span class="st">&quot;text&quot;</span><span class="op">,</span></span>
-<span id="cb2-160"><a href="#cb2-160" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;value&quot;</span><span class="op">:</span> <span class="st">&quot;pbrain22@gmail.com&quot;</span></span>
-<span id="cb2-161"><a href="#cb2-161" aria-hidden="true" tabindex="-1"></a>        }<span class="op">,</span></span>
-<span id="cb2-162"><a href="#cb2-162" aria-hidden="true" tabindex="-1"></a>        {</span>
-<span id="cb2-163"><a href="#cb2-163" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;name&quot;</span><span class="op">:</span> <span class="st">&quot;password&quot;</span><span class="op">,</span></span>
-<span id="cb2-164"><a href="#cb2-164" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;type&quot;</span><span class="op">:</span> <span class="st">&quot;password&quot;</span><span class="op">,</span></span>
-<span id="cb2-165"><a href="#cb2-165" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;value&quot;</span><span class="op">:</span> <span class="st">&quot;FpnzQcuq0nk/PxlMdYJ_itnK&quot;</span></span>
-<span id="cb2-166"><a href="#cb2-166" aria-hidden="true" tabindex="-1"></a>        }</span>
-<span id="cb2-167"><a href="#cb2-167" aria-hidden="true" tabindex="-1"></a>      ]</span>
-<span id="cb2-168"><a href="#cb2-168" aria-hidden="true" tabindex="-1"></a>    }</span>
-<span id="cb2-169"><a href="#cb2-169" aria-hidden="true" tabindex="-1"></a>  ]</span>
-<span id="cb2-170"><a href="#cb2-170" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode javascript"><code class="sourceCode javascript"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>{</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;meta&quot;</span><span class="op">:</span> {</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;date-saved&quot;</span><span class="op">:</span> <span class="st">&quot;2022-05-01T20:50:29.125Z&quot;</span><span class="op">,</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;format-version&quot;</span><span class="op">:</span> <span class="st">&quot;1.0.0&quot;</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  }<span class="op">,</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;prefs&quot;</span><span class="op">:</span> {</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;passwordRangeLengthDefault&quot;</span><span class="op">:</span> <span class="dv">30</span><span class="op">,</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;passwordRangeMinLength&quot;</span><span class="op">:</span> <span class="dv">12</span><span class="op">,</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;passwordRangeMaxLength&quot;</span><span class="op">:</span> <span class="dv">32</span><span class="op">,</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;memorablePasswordWordSeparator&quot;</span><span class="op">:</span> <span class="st">&quot;/&quot;</span><span class="op">,</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;memorablePasswordMinWordLength&quot;</span><span class="op">:</span> <span class="dv">2</span><span class="op">,</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;memorablePasswordMinWords&quot;</span><span class="op">:</span> <span class="dv">5</span><span class="op">,</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;memorablePasswordMaxWords&quot;</span><span class="op">:</span> <span class="dv">5</span><span class="op">,</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;memorablePasswordMaxTries&quot;</span><span class="op">:</span> <span class="dv">10000</span><span class="op">,</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;clearBeforeLoad&quot;</span><span class="op">:</span> <span class="kw">true</span><span class="op">,</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;loadDupStrategy&quot;</span><span class="op">:</span> <span class="st">&quot;ignore&quot;</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>  }<span class="op">,</span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;records&quot;</span><span class="op">:</span> [</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>    {</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>      <span class="st">&quot;title&quot;</span><span class="op">:</span> <span class="st">&quot;Amazon&quot;</span><span class="op">,</span></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>      <span class="st">&quot;fields&quot;</span><span class="op">:</span> [</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>        {</span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;name&quot;</span><span class="op">:</span> <span class="st">&quot;url&quot;</span><span class="op">,</span></span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;type&quot;</span><span class="op">:</span> <span class="st">&quot;url&quot;</span><span class="op">,</span></span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;value&quot;</span><span class="op">:</span> <span class="st">&quot;https://www.amazon.com&quot;</span></span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>        }<span class="op">,</span></span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>        {</span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;name&quot;</span><span class="op">:</span> <span class="st">&quot;username&quot;</span><span class="op">,</span></span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;type&quot;</span><span class="op">:</span> <span class="st">&quot;text&quot;</span><span class="op">,</span></span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;value&quot;</span><span class="op">:</span> <span class="st">&quot;pbrain22@protonmail.com&quot;</span></span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a>        }<span class="op">,</span></span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a>        {</span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;name&quot;</span><span class="op">:</span> <span class="st">&quot;password&quot;</span><span class="op">,</span></span>
+<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;type&quot;</span><span class="op">:</span> <span class="st">&quot;password&quot;</span><span class="op">,</span></span>
+<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;value&quot;</span><span class="op">:</span> <span class="st">&quot;hr5Hn9pqm3u.VqMiALfdN-</span><span class="sc">\&quot;</span><span class="st">&quot;</span></span>
+<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a>        }<span class="op">,</span></span>
+<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a>        {</span>
+<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;name&quot;</span><span class="op">:</span> <span class="st">&quot;note&quot;</span><span class="op">,</span></span>
+<span id="cb3-39"><a href="#cb3-39" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;type&quot;</span><span class="op">:</span> <span class="st">&quot;textarea&quot;</span><span class="op">,</span></span>
+<span id="cb3-40"><a href="#cb3-40" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;value&quot;</span><span class="op">:</span> <span class="st">&quot;Lorem ipsum dolor sit amet, consectetur adipiscing elit.</span><span class="sc">\n</span><span class="st">Cras sodales elit in metus tempus, ut semper magna finibus.</span><span class="sc">\n</span><span class="st">Donec aliquam elementum velit quis pharetra.</span><span class="sc">\n</span><span class="st">Pellentesque accumsan neque ut massa elementum mollis.</span><span class="sc">\n</span><span class="st">Nulla eget pellentesque est.&quot;</span></span>
+<span id="cb3-41"><a href="#cb3-41" aria-hidden="true" tabindex="-1"></a>        }</span>
+<span id="cb3-42"><a href="#cb3-42" aria-hidden="true" tabindex="-1"></a>      ]</span>
+<span id="cb3-43"><a href="#cb3-43" aria-hidden="true" tabindex="-1"></a>    }<span class="op">,</span></span>
+<span id="cb3-44"><a href="#cb3-44" aria-hidden="true" tabindex="-1"></a>    {</span>
+<span id="cb3-45"><a href="#cb3-45" aria-hidden="true" tabindex="-1"></a>      <span class="st">&quot;title&quot;</span><span class="op">:</span> <span class="st">&quot;Email pbrain22@protonmail.com&quot;</span><span class="op">,</span></span>
+<span id="cb3-46"><a href="#cb3-46" aria-hidden="true" tabindex="-1"></a>      <span class="st">&quot;fields&quot;</span><span class="op">:</span> [</span>
+<span id="cb3-47"><a href="#cb3-47" aria-hidden="true" tabindex="-1"></a>        {</span>
+<span id="cb3-48"><a href="#cb3-48" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;name&quot;</span><span class="op">:</span> <span class="st">&quot;url&quot;</span><span class="op">,</span></span>
+<span id="cb3-49"><a href="#cb3-49" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;type&quot;</span><span class="op">:</span> <span class="st">&quot;url&quot;</span><span class="op">,</span></span>
+<span id="cb3-50"><a href="#cb3-50" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;value&quot;</span><span class="op">:</span> <span class="st">&quot;https://mail.protonmail.com/inbox&quot;</span></span>
+<span id="cb3-51"><a href="#cb3-51" aria-hidden="true" tabindex="-1"></a>        }<span class="op">,</span></span>
+<span id="cb3-52"><a href="#cb3-52" aria-hidden="true" tabindex="-1"></a>        {</span>
+<span id="cb3-53"><a href="#cb3-53" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;name&quot;</span><span class="op">:</span> <span class="st">&quot;login&quot;</span><span class="op">,</span></span>
+<span id="cb3-54"><a href="#cb3-54" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;type&quot;</span><span class="op">:</span> <span class="st">&quot;text&quot;</span><span class="op">,</span></span>
+<span id="cb3-55"><a href="#cb3-55" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;value&quot;</span><span class="op">:</span> <span class="st">&quot;pbrain22&quot;</span></span>
+<span id="cb3-56"><a href="#cb3-56" aria-hidden="true" tabindex="-1"></a>        }<span class="op">,</span></span>
+<span id="cb3-57"><a href="#cb3-57" aria-hidden="true" tabindex="-1"></a>        {</span>
+<span id="cb3-58"><a href="#cb3-58" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;name&quot;</span><span class="op">:</span> <span class="st">&quot;password&quot;</span><span class="op">,</span></span>
+<span id="cb3-59"><a href="#cb3-59" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;type&quot;</span><span class="op">:</span> <span class="st">&quot;password&quot;</span><span class="op">,</span></span>
+<span id="cb3-60"><a href="#cb3-60" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;value&quot;</span><span class="op">:</span> <span class="st">&quot;rHfZ6bihw$g8ra$P4hHD&quot;</span></span>
+<span id="cb3-61"><a href="#cb3-61" aria-hidden="true" tabindex="-1"></a>        }</span>
+<span id="cb3-62"><a href="#cb3-62" aria-hidden="true" tabindex="-1"></a>      ]</span>
+<span id="cb3-63"><a href="#cb3-63" aria-hidden="true" tabindex="-1"></a>    }<span class="op">,</span></span>
+<span id="cb3-64"><a href="#cb3-64" aria-hidden="true" tabindex="-1"></a>    {</span>
+<span id="cb3-65"><a href="#cb3-65" aria-hidden="true" tabindex="-1"></a>      <span class="st">&quot;title&quot;</span><span class="op">:</span> <span class="st">&quot;Facebook&quot;</span><span class="op">,</span></span>
+<span id="cb3-66"><a href="#cb3-66" aria-hidden="true" tabindex="-1"></a>      <span class="st">&quot;fields&quot;</span><span class="op">:</span> [</span>
+<span id="cb3-67"><a href="#cb3-67" aria-hidden="true" tabindex="-1"></a>        {</span>
+<span id="cb3-68"><a href="#cb3-68" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;name&quot;</span><span class="op">:</span> <span class="st">&quot;url&quot;</span><span class="op">,</span></span>
+<span id="cb3-69"><a href="#cb3-69" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;type&quot;</span><span class="op">:</span> <span class="st">&quot;url&quot;</span><span class="op">,</span></span>
+<span id="cb3-70"><a href="#cb3-70" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;value&quot;</span><span class="op">:</span> <span class="st">&quot;https://facebook.com&quot;</span></span>
+<span id="cb3-71"><a href="#cb3-71" aria-hidden="true" tabindex="-1"></a>        }<span class="op">,</span></span>
+<span id="cb3-72"><a href="#cb3-72" aria-hidden="true" tabindex="-1"></a>        {</span>
+<span id="cb3-73"><a href="#cb3-73" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;name&quot;</span><span class="op">:</span> <span class="st">&quot;login&quot;</span><span class="op">,</span></span>
+<span id="cb3-74"><a href="#cb3-74" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;type&quot;</span><span class="op">:</span> <span class="st">&quot;text&quot;</span><span class="op">,</span></span>
+<span id="cb3-75"><a href="#cb3-75" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;value&quot;</span><span class="op">:</span> <span class="st">&quot;pbrain22@gmail.com&quot;</span></span>
+<span id="cb3-76"><a href="#cb3-76" aria-hidden="true" tabindex="-1"></a>        }<span class="op">,</span></span>
+<span id="cb3-77"><a href="#cb3-77" aria-hidden="true" tabindex="-1"></a>        {</span>
+<span id="cb3-78"><a href="#cb3-78" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;name&quot;</span><span class="op">:</span> <span class="st">&quot;password&quot;</span><span class="op">,</span></span>
+<span id="cb3-79"><a href="#cb3-79" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;type&quot;</span><span class="op">:</span> <span class="st">&quot;password&quot;</span><span class="op">,</span></span>
+<span id="cb3-80"><a href="#cb3-80" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;value&quot;</span><span class="op">:</span> <span class="st">&quot;dOa#DirgJge67okTKtEzp.LSl&quot;</span></span>
+<span id="cb3-81"><a href="#cb3-81" aria-hidden="true" tabindex="-1"></a>        }</span>
+<span id="cb3-82"><a href="#cb3-82" aria-hidden="true" tabindex="-1"></a>      ]</span>
+<span id="cb3-83"><a href="#cb3-83" aria-hidden="true" tabindex="-1"></a>    }<span class="op">,</span></span>
+<span id="cb3-84"><a href="#cb3-84" aria-hidden="true" tabindex="-1"></a>    {</span>
+<span id="cb3-85"><a href="#cb3-85" aria-hidden="true" tabindex="-1"></a>      <span class="st">&quot;title&quot;</span><span class="op">:</span> <span class="st">&quot;GitHub&quot;</span><span class="op">,</span></span>
+<span id="cb3-86"><a href="#cb3-86" aria-hidden="true" tabindex="-1"></a>      <span class="st">&quot;fields&quot;</span><span class="op">:</span> [</span>
+<span id="cb3-87"><a href="#cb3-87" aria-hidden="true" tabindex="-1"></a>        {</span>
+<span id="cb3-88"><a href="#cb3-88" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;name&quot;</span><span class="op">:</span> <span class="st">&quot;url&quot;</span><span class="op">,</span></span>
+<span id="cb3-89"><a href="#cb3-89" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;type&quot;</span><span class="op">:</span> <span class="st">&quot;url&quot;</span><span class="op">,</span></span>
+<span id="cb3-90"><a href="#cb3-90" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;value&quot;</span><span class="op">:</span> <span class="st">&quot;https://github.com&quot;</span></span>
+<span id="cb3-91"><a href="#cb3-91" aria-hidden="true" tabindex="-1"></a>        }<span class="op">,</span></span>
+<span id="cb3-92"><a href="#cb3-92" aria-hidden="true" tabindex="-1"></a>        {</span>
+<span id="cb3-93"><a href="#cb3-93" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;name&quot;</span><span class="op">:</span> <span class="st">&quot;login&quot;</span><span class="op">,</span></span>
+<span id="cb3-94"><a href="#cb3-94" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;type&quot;</span><span class="op">:</span> <span class="st">&quot;text&quot;</span><span class="op">,</span></span>
+<span id="cb3-95"><a href="#cb3-95" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;value&quot;</span><span class="op">:</span> <span class="st">&quot;pbrain22&quot;</span></span>
+<span id="cb3-96"><a href="#cb3-96" aria-hidden="true" tabindex="-1"></a>        }<span class="op">,</span></span>
+<span id="cb3-97"><a href="#cb3-97" aria-hidden="true" tabindex="-1"></a>        {</span>
+<span id="cb3-98"><a href="#cb3-98" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;name&quot;</span><span class="op">:</span> <span class="st">&quot;password&quot;</span><span class="op">,</span></span>
+<span id="cb3-99"><a href="#cb3-99" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;type&quot;</span><span class="op">:</span> <span class="st">&quot;password&quot;</span><span class="op">,</span></span>
+<span id="cb3-100"><a href="#cb3-100" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;value&quot;</span><span class="op">:</span> <span class="st">&quot;Aq7GdcOmYWVkyHEWEk6fBeJzm&quot;</span></span>
+<span id="cb3-101"><a href="#cb3-101" aria-hidden="true" tabindex="-1"></a>        }</span>
+<span id="cb3-102"><a href="#cb3-102" aria-hidden="true" tabindex="-1"></a>      ]</span>
+<span id="cb3-103"><a href="#cb3-103" aria-hidden="true" tabindex="-1"></a>    }<span class="op">,</span></span>
+<span id="cb3-104"><a href="#cb3-104" aria-hidden="true" tabindex="-1"></a>    {</span>
+<span id="cb3-105"><a href="#cb3-105" aria-hidden="true" tabindex="-1"></a>      <span class="st">&quot;title&quot;</span><span class="op">:</span> <span class="st">&quot;Google&quot;</span><span class="op">,</span></span>
+<span id="cb3-106"><a href="#cb3-106" aria-hidden="true" tabindex="-1"></a>      <span class="st">&quot;fields&quot;</span><span class="op">:</span> [</span>
+<span id="cb3-107"><a href="#cb3-107" aria-hidden="true" tabindex="-1"></a>        {</span>
+<span id="cb3-108"><a href="#cb3-108" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;name&quot;</span><span class="op">:</span> <span class="st">&quot;url&quot;</span><span class="op">,</span></span>
+<span id="cb3-109"><a href="#cb3-109" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;type&quot;</span><span class="op">:</span> <span class="st">&quot;url&quot;</span><span class="op">,</span></span>
+<span id="cb3-110"><a href="#cb3-110" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;value&quot;</span><span class="op">:</span> <span class="st">&quot;https://google.com&quot;</span></span>
+<span id="cb3-111"><a href="#cb3-111" aria-hidden="true" tabindex="-1"></a>        }<span class="op">,</span></span>
+<span id="cb3-112"><a href="#cb3-112" aria-hidden="true" tabindex="-1"></a>        {</span>
+<span id="cb3-113"><a href="#cb3-113" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;name&quot;</span><span class="op">:</span> <span class="st">&quot;login&quot;</span><span class="op">,</span></span>
+<span id="cb3-114"><a href="#cb3-114" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;type&quot;</span><span class="op">:</span> <span class="st">&quot;text&quot;</span><span class="op">,</span></span>
+<span id="cb3-115"><a href="#cb3-115" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;value&quot;</span><span class="op">:</span> <span class="st">&quot;pbrain22@gmail.com&quot;</span></span>
+<span id="cb3-116"><a href="#cb3-116" aria-hidden="true" tabindex="-1"></a>        }<span class="op">,</span></span>
+<span id="cb3-117"><a href="#cb3-117" aria-hidden="true" tabindex="-1"></a>        {</span>
+<span id="cb3-118"><a href="#cb3-118" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;name&quot;</span><span class="op">:</span> <span class="st">&quot;password&quot;</span><span class="op">,</span></span>
+<span id="cb3-119"><a href="#cb3-119" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;type&quot;</span><span class="op">:</span> <span class="st">&quot;password&quot;</span><span class="op">,</span></span>
+<span id="cb3-120"><a href="#cb3-120" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;value&quot;</span><span class="op">:</span> <span class="st">&quot;NIJMeb8OfXEfshOG$db!&quot;</span></span>
+<span id="cb3-121"><a href="#cb3-121" aria-hidden="true" tabindex="-1"></a>        }<span class="op">,</span></span>
+<span id="cb3-122"><a href="#cb3-122" aria-hidden="true" tabindex="-1"></a>        {</span>
+<span id="cb3-123"><a href="#cb3-123" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;name&quot;</span><span class="op">:</span> <span class="st">&quot;note&quot;</span><span class="op">,</span></span>
+<span id="cb3-124"><a href="#cb3-124" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;type&quot;</span><span class="op">:</span> <span class="st">&quot;textarea&quot;</span><span class="op">,</span></span>
+<span id="cb3-125"><a href="#cb3-125" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;value&quot;</span><span class="op">:</span> <span class="st">&quot;This is my primary email address.</span><span class="sc">\n</span><span class="st">security question:</span><span class="sc">\n</span><span class="st">&gt; what is a photon? gauge-boson&quot;</span></span>
+<span id="cb3-126"><a href="#cb3-126" aria-hidden="true" tabindex="-1"></a>        }</span>
+<span id="cb3-127"><a href="#cb3-127" aria-hidden="true" tabindex="-1"></a>      ]</span>
+<span id="cb3-128"><a href="#cb3-128" aria-hidden="true" tabindex="-1"></a>    }<span class="op">,</span></span>
+<span id="cb3-129"><a href="#cb3-129" aria-hidden="true" tabindex="-1"></a>    {</span>
+<span id="cb3-130"><a href="#cb3-130" aria-hidden="true" tabindex="-1"></a>      <span class="st">&quot;title&quot;</span><span class="op">:</span> <span class="st">&quot;Netflix&quot;</span><span class="op">,</span></span>
+<span id="cb3-131"><a href="#cb3-131" aria-hidden="true" tabindex="-1"></a>      <span class="st">&quot;fields&quot;</span><span class="op">:</span> [</span>
+<span id="cb3-132"><a href="#cb3-132" aria-hidden="true" tabindex="-1"></a>        {</span>
+<span id="cb3-133"><a href="#cb3-133" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;name&quot;</span><span class="op">:</span> <span class="st">&quot;url&quot;</span><span class="op">,</span></span>
+<span id="cb3-134"><a href="#cb3-134" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;type&quot;</span><span class="op">:</span> <span class="st">&quot;url&quot;</span><span class="op">,</span></span>
+<span id="cb3-135"><a href="#cb3-135" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;value&quot;</span><span class="op">:</span> <span class="st">&quot;http://netflix.com&quot;</span></span>
+<span id="cb3-136"><a href="#cb3-136" aria-hidden="true" tabindex="-1"></a>        }<span class="op">,</span></span>
+<span id="cb3-137"><a href="#cb3-137" aria-hidden="true" tabindex="-1"></a>        {</span>
+<span id="cb3-138"><a href="#cb3-138" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;name&quot;</span><span class="op">:</span> <span class="st">&quot;login&quot;</span><span class="op">,</span></span>
+<span id="cb3-139"><a href="#cb3-139" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;type&quot;</span><span class="op">:</span> <span class="st">&quot;text&quot;</span><span class="op">,</span></span>
+<span id="cb3-140"><a href="#cb3-140" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;value&quot;</span><span class="op">:</span> <span class="st">&quot;pbrain22@gmail.com&quot;</span></span>
+<span id="cb3-141"><a href="#cb3-141" aria-hidden="true" tabindex="-1"></a>        }<span class="op">,</span></span>
+<span id="cb3-142"><a href="#cb3-142" aria-hidden="true" tabindex="-1"></a>        {</span>
+<span id="cb3-143"><a href="#cb3-143" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;name&quot;</span><span class="op">:</span> <span class="st">&quot;password&quot;</span><span class="op">,</span></span>
+<span id="cb3-144"><a href="#cb3-144" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;type&quot;</span><span class="op">:</span> <span class="st">&quot;password&quot;</span><span class="op">,</span></span>
+<span id="cb3-145"><a href="#cb3-145" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;value&quot;</span><span class="op">:</span> <span class="st">&quot;cGwJ$NPQ4SsI#haEsFRD&quot;</span></span>
+<span id="cb3-146"><a href="#cb3-146" aria-hidden="true" tabindex="-1"></a>        }</span>
+<span id="cb3-147"><a href="#cb3-147" aria-hidden="true" tabindex="-1"></a>      ]</span>
+<span id="cb3-148"><a href="#cb3-148" aria-hidden="true" tabindex="-1"></a>    }<span class="op">,</span></span>
+<span id="cb3-149"><a href="#cb3-149" aria-hidden="true" tabindex="-1"></a>    {</span>
+<span id="cb3-150"><a href="#cb3-150" aria-hidden="true" tabindex="-1"></a>      <span class="st">&quot;title&quot;</span><span class="op">:</span> <span class="st">&quot;StackExchange (StackOverflow)&quot;</span><span class="op">,</span></span>
+<span id="cb3-151"><a href="#cb3-151" aria-hidden="true" tabindex="-1"></a>      <span class="st">&quot;fields&quot;</span><span class="op">:</span> [</span>
+<span id="cb3-152"><a href="#cb3-152" aria-hidden="true" tabindex="-1"></a>        {</span>
+<span id="cb3-153"><a href="#cb3-153" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;name&quot;</span><span class="op">:</span> <span class="st">&quot;url&quot;</span><span class="op">,</span></span>
+<span id="cb3-154"><a href="#cb3-154" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;type&quot;</span><span class="op">:</span> <span class="st">&quot;url&quot;</span><span class="op">,</span></span>
+<span id="cb3-155"><a href="#cb3-155" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;value&quot;</span><span class="op">:</span> <span class="st">&quot;https://stackoverflow.com&quot;</span></span>
+<span id="cb3-156"><a href="#cb3-156" aria-hidden="true" tabindex="-1"></a>        }<span class="op">,</span></span>
+<span id="cb3-157"><a href="#cb3-157" aria-hidden="true" tabindex="-1"></a>        {</span>
+<span id="cb3-158"><a href="#cb3-158" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;name&quot;</span><span class="op">:</span> <span class="st">&quot;login&quot;</span><span class="op">,</span></span>
+<span id="cb3-159"><a href="#cb3-159" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;type&quot;</span><span class="op">:</span> <span class="st">&quot;text&quot;</span><span class="op">,</span></span>
+<span id="cb3-160"><a href="#cb3-160" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;value&quot;</span><span class="op">:</span> <span class="st">&quot;pbrain22@gmail.com&quot;</span></span>
+<span id="cb3-161"><a href="#cb3-161" aria-hidden="true" tabindex="-1"></a>        }<span class="op">,</span></span>
+<span id="cb3-162"><a href="#cb3-162" aria-hidden="true" tabindex="-1"></a>        {</span>
+<span id="cb3-163"><a href="#cb3-163" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;name&quot;</span><span class="op">:</span> <span class="st">&quot;password&quot;</span><span class="op">,</span></span>
+<span id="cb3-164"><a href="#cb3-164" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;type&quot;</span><span class="op">:</span> <span class="st">&quot;password&quot;</span><span class="op">,</span></span>
+<span id="cb3-165"><a href="#cb3-165" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;value&quot;</span><span class="op">:</span> <span class="st">&quot;FpnzQcuq0nk/PxlMdYJ_itnK&quot;</span></span>
+<span id="cb3-166"><a href="#cb3-166" aria-hidden="true" tabindex="-1"></a>        }</span>
+<span id="cb3-167"><a href="#cb3-167" aria-hidden="true" tabindex="-1"></a>      ]</span>
+<span id="cb3-168"><a href="#cb3-168" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb3-169"><a href="#cb3-169" aria-hidden="true" tabindex="-1"></a>  ]</span>
+<span id="cb3-170"><a href="#cb3-170" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
 </details>
 <h3 id="edit-record">Edit Record</h3>
 <p>To edit a record, select it from the records list and click or tap on
@@ -2112,10 +2193,10 @@ rather than leaving it to be discovered here.</p>
 <p>This is <em>PAM</em>’s full-fidelity export. Everything in the vault
 is present — every record, every field, every preference, in
 plaintext.</p>
-<div class="sourceCode" id="cb3"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># adjust every record with jq, then load the result back into PAM</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">jq</span> <span class="st">&#39;.records[].fields[] |= (select(.name == &quot;login&quot;) .value |= ascii_downcase)&#39;</span> <span class="dt">\</span></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>   vault-plaintext.json <span class="op">&gt;</span> vault-edited.json</span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># adjust every record with jq, then load the result back into PAM</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="ex">jq</span> <span class="st">&#39;.records[].fields[] |= (select(.name == &quot;login&quot;) .value |= ascii_downcase)&#39;</span> <span class="dt">\</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>   vault-plaintext.json <span class="op">&gt;</span> vault-edited.json</span></code></pre></div>
 <p><strong>Treat the resulting file as you would the passwords
 themselves.</strong> It is not protected by anything. Do not leave it in
 a sync folder, a downloads directory or a shell history. Delete it when
@@ -2813,9 +2894,19 @@ PAM file.</p>
 <h4 id="enable-raw-json-editing">Enable Raw JSON Editing</h4>
 <p>Enable editing of the raw internal JSON data. This is not recommended
 unless you really know what you are doing because it can permanently
-destroy the data in an unrecoverable way. It also disables the password
-protected preferences which allows anything to be modified or
+destroy the data in an unrecoverable way. It also bypasses the password
+protected preferences, which allows anything to be modified or
 inspected.</p>
+<p>When <code>Raw JSON Editing</code> is enabled this icon appears at
+the bottom of the window:
+<img src="../icons/black/filetype-json.svg" height="32" width="32" alt="raw JSON edit icon"/>.
+Clicking it shows the JSON representation of all the records and
+preferences, which can be edited directly. <strong>Save</strong>
+replaces the records and preferences in the window with the edited JSON;
+<strong>Close</strong> discards the edits. Neither writes a file: use
+<strong>Save File</strong> as usual to keep the result.</p>
+<p>This is not a safe operation. Leave it disabled under normal
+operating conditions.</p>
 <h3 id="record-fields-preferences">Record Fields Preferences</h3>
 <p>These are the default record fields offered when you create or edit a
 record. They can be changed, and they are stored with each record file
@@ -3390,15 +3481,15 @@ the v2 format directly. The manual <code>openssl</code> recipe below is
 kept because it demonstrates that nothing proprietary is involved — you
 can verify the format yourself — but for day-to-day use the tools are
 easier and less error-prone.</p>
-<div class="sourceCode" id="cb5"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># report the password for every record</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="va">PAM_PASSWORD</span><span class="op">=</span><span class="st">&#39;...&#39;</span> <span class="ex">./pam_decode.py</span> vault.txt <span class="kw">|</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="ex">jq</span> <span class="at">-r</span> <span class="st">&#39;.records[] | . as $r | .fields[]</span></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="st">         | select(.name==&quot;password&quot;) | &quot;\($r.title): \(.value)&quot;&#39;</span></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="co"># compare two vaults side by side, without either ever touching disk</span></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="ex">meld</span> <span class="op">&lt;(</span><span class="va">PAM_PASSWORD</span><span class="op">=</span>a <span class="ex">./pam_decode.py</span> vault-a.txt<span class="op">)</span> <span class="dt">\</span></span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>     <span class="op">&lt;(</span><span class="va">PAM_PASSWORD</span><span class="op">=</span>b <span class="ex">./pam_decode.py</span> vault-b.txt<span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># report the password for every record</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="va">PAM_PASSWORD</span><span class="op">=</span><span class="st">&#39;...&#39;</span> <span class="ex">./pam_decode.py</span> vault.txt <span class="kw">|</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="ex">jq</span> <span class="at">-r</span> <span class="st">&#39;.records[] | . as $r | .fields[]</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="st">         | select(.name==&quot;password&quot;) | &quot;\($r.title): \(.value)&quot;&#39;</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="co"># compare two vaults side by side, without either ever touching disk</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="ex">meld</span> <span class="op">&lt;(</span><span class="va">PAM_PASSWORD</span><span class="op">=</span>a <span class="ex">./pam_decode.py</span> vault-a.txt<span class="op">)</span> <span class="dt">\</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>     <span class="op">&lt;(</span><span class="va">PAM_PASSWORD</span><span class="op">=</span>b <span class="ex">./pam_decode.py</span> vault-b.txt<span class="op">)</span></span></code></pre></div>
 <p>That second example is worth knowing: process substitution keeps the
 decrypted JSON in a pipe rather than writing it to the filesystem, so it
 never lands anywhere a backup or an indexer will find it. It is a better
@@ -3413,41 +3504,41 @@ href="./migration.html">MIGRATION.md</a> for details.</p>
 <p>The v2 file format is structured as follows:</p>
 <pre><code>&quot;PAMv2:&quot; + Base64( [16-byte salt] [16-byte IV] [ciphertext] )</code></pre>
 <h4 id="decrypt-a-pam-v2-file">Decrypt a PAM v2 file</h4>
-<div class="sourceCode" id="cb7"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Strip the PAMv2: prefix and decode from Base64</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sed</span> <span class="st">&#39;s/^PAMv2://&#39;</span> myfile.txt <span class="kw">|</span> <span class="fu">base64</span> <span class="at">-d</span> <span class="op">&gt;</span> raw.bin</span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Slice out salt (bytes 0-15), IV (bytes 16-31), ciphertext (bytes 32+)</span></span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="fu">dd</span> if=raw.bin bs=1 count=16 of=salt.bin <span class="dv">2</span><span class="op">&gt;</span>/dev/null</span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="fu">dd</span> if=raw.bin bs=1 skip=16 count=16 of=iv.bin <span class="dv">2</span><span class="op">&gt;</span>/dev/null</span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="fu">dd</span> if=raw.bin bs=1 skip=32 of=cipher.bin <span class="dv">2</span><span class="op">&gt;</span>/dev/null</span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Decrypt</span></span>
-<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a><span class="ex">openssl</span> enc <span class="at">-d</span> <span class="at">-aes-256-cbc</span> <span class="dt">\</span></span>
-<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">-pbkdf2</span> <span class="at">-iter</span> 600000 <span class="at">-md</span> sha256 <span class="dt">\</span></span>
-<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">-S</span> <span class="va">$(</span><span class="ex">xxd</span> <span class="at">-p</span> salt.bin<span class="va">)</span> <span class="dt">\</span></span>
-<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">-iv</span> <span class="va">$(</span><span class="ex">xxd</span> <span class="at">-p</span> iv.bin<span class="va">)</span> <span class="dt">\</span></span>
-<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">-in</span> cipher.bin <span class="dt">\</span></span>
-<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">-out</span> decrypted.json <span class="dt">\</span></span>
-<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>  <span class="at">-pass</span> pass:yourpassword</span></code></pre></div>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Strip the PAMv2: prefix and decode from Base64</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sed</span> <span class="st">&#39;s/^PAMv2://&#39;</span> myfile.txt <span class="kw">|</span> <span class="fu">base64</span> <span class="at">-d</span> <span class="op">&gt;</span> raw.bin</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Slice out salt (bytes 0-15), IV (bytes 16-31), ciphertext (bytes 32+)</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="fu">dd</span> if=raw.bin bs=1 count=16 of=salt.bin <span class="dv">2</span><span class="op">&gt;</span>/dev/null</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="fu">dd</span> if=raw.bin bs=1 skip=16 count=16 of=iv.bin <span class="dv">2</span><span class="op">&gt;</span>/dev/null</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="fu">dd</span> if=raw.bin bs=1 skip=32 of=cipher.bin <span class="dv">2</span><span class="op">&gt;</span>/dev/null</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Decrypt</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="ex">openssl</span> enc <span class="at">-d</span> <span class="at">-aes-256-cbc</span> <span class="dt">\</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">-pbkdf2</span> <span class="at">-iter</span> 600000 <span class="at">-md</span> sha256 <span class="dt">\</span></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">-S</span> <span class="va">$(</span><span class="ex">xxd</span> <span class="at">-p</span> salt.bin<span class="va">)</span> <span class="dt">\</span></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">-iv</span> <span class="va">$(</span><span class="ex">xxd</span> <span class="at">-p</span> iv.bin<span class="va">)</span> <span class="dt">\</span></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">-in</span> cipher.bin <span class="dt">\</span></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">-out</span> decrypted.json <span class="dt">\</span></span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>  <span class="at">-pass</span> pass:yourpassword</span></code></pre></div>
 <h4 id="encrypt-a-file-to-pam-v2-format">Encrypt a file to PAM v2
 format</h4>
-<div class="sourceCode" id="cb8"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Generate random salt and IV</span></span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="ex">openssl</span> rand 16 <span class="op">&gt;</span> salt.bin</span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="ex">openssl</span> rand 16 <span class="op">&gt;</span> iv.bin</span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Encrypt</span></span>
-<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="ex">openssl</span> enc <span class="at">-aes-256-cbc</span> <span class="dt">\</span></span>
-<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">-pbkdf2</span> <span class="at">-iter</span> 600000 <span class="at">-md</span> sha256 <span class="dt">\</span></span>
-<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">-S</span> <span class="va">$(</span><span class="ex">xxd</span> <span class="at">-p</span> salt.bin<span class="va">)</span> <span class="dt">\</span></span>
-<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">-iv</span> <span class="va">$(</span><span class="ex">xxd</span> <span class="at">-p</span> iv.bin<span class="va">)</span> <span class="dt">\</span></span>
-<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">-in</span> plaintext.json <span class="dt">\</span></span>
-<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">-out</span> cipher.bin <span class="dt">\</span></span>
-<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">-pass</span> pass:yourpassword</span>
-<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a><span class="co"># Concatenate salt + IV + ciphertext, Base64-encode, and add the PAMv2: prefix</span></span>
-<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> salt.bin iv.bin cipher.bin <span class="kw">|</span> <span class="fu">base64</span> <span class="kw">|</span> <span class="fu">tr</span> <span class="at">-d</span> <span class="st">&#39;\n&#39;</span> <span class="kw">|</span> <span class="fu">sed</span> <span class="st">&#39;s/^/PAMv2:/&#39;</span> <span class="op">&gt;</span> myfile.txt</span></code></pre></div>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Generate random salt and IV</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="ex">openssl</span> rand 16 <span class="op">&gt;</span> salt.bin</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="ex">openssl</span> rand 16 <span class="op">&gt;</span> iv.bin</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Encrypt</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="ex">openssl</span> enc <span class="at">-aes-256-cbc</span> <span class="dt">\</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">-pbkdf2</span> <span class="at">-iter</span> 600000 <span class="at">-md</span> sha256 <span class="dt">\</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">-S</span> <span class="va">$(</span><span class="ex">xxd</span> <span class="at">-p</span> salt.bin<span class="va">)</span> <span class="dt">\</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">-iv</span> <span class="va">$(</span><span class="ex">xxd</span> <span class="at">-p</span> iv.bin<span class="va">)</span> <span class="dt">\</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">-in</span> plaintext.json <span class="dt">\</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">-out</span> cipher.bin <span class="dt">\</span></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">-pass</span> pass:yourpassword</span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a><span class="co"># Concatenate salt + IV + ciphertext, Base64-encode, and add the PAMv2: prefix</span></span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> salt.bin iv.bin cipher.bin <span class="kw">|</span> <span class="fu">base64</span> <span class="kw">|</span> <span class="fu">tr</span> <span class="at">-d</span> <span class="st">&#39;\n&#39;</span> <span class="kw">|</span> <span class="fu">sed</span> <span class="st">&#39;s/^/PAMv2:/&#39;</span> <span class="op">&gt;</span> myfile.txt</span></code></pre></div>
 <p>The resulting file can be loaded directly into PAM.</p>
 <h2 id="developer-notes">Developer Notes</h2>
 <p>These are things that developers might be interested in.</p>
@@ -3520,36 +3611,36 @@ files into <code>pam/www</code>
 to make them relative by prepending a dot to the <code>href</code> path)
 like this.</li>
 </ol>
-<div class="sourceCode" id="cb9"><pre
-class="sourceCode javascript"><code class="sourceCode javascript"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="op">&lt;</span>link rel<span class="op">=</span><span class="st">&quot;apple-touch-icon&quot;</span> sizes<span class="op">=</span><span class="st">&quot;180x180&quot;</span> href<span class="op">=</span><span class="st">&quot;./apple-touch-icon.png&quot;</span><span class="op">&gt;</span></span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="op">&lt;</span>link rel<span class="op">=</span><span class="st">&quot;icon&quot;</span> type<span class="op">=</span><span class="st">&quot;image/png&quot;</span> sizes<span class="op">=</span><span class="st">&quot;32x32&quot;</span> href<span class="op">=</span><span class="st">&quot;./favicon-32x32.png&quot;</span><span class="op">&gt;</span></span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="op">&lt;</span>link rel<span class="op">=</span><span class="st">&quot;icon&quot;</span> type<span class="op">=</span><span class="st">&quot;image/png&quot;</span> sizes<span class="op">=</span><span class="st">&quot;16x16&quot;</span> href<span class="op">=</span><span class="st">&quot;./favicon-16x16.png&quot;</span><span class="op">&gt;</span></span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="op">&lt;</span>link rel<span class="op">=</span><span class="st">&quot;manifest&quot;</span> href<span class="op">=</span><span class="st">&quot;./site.webmanifest&quot;</span><span class="op">&gt;</span></span></code></pre></div>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode javascript"><code class="sourceCode javascript"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="op">&lt;</span>link rel<span class="op">=</span><span class="st">&quot;apple-touch-icon&quot;</span> sizes<span class="op">=</span><span class="st">&quot;180x180&quot;</span> href<span class="op">=</span><span class="st">&quot;./apple-touch-icon.png&quot;</span><span class="op">&gt;</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="op">&lt;</span>link rel<span class="op">=</span><span class="st">&quot;icon&quot;</span> type<span class="op">=</span><span class="st">&quot;image/png&quot;</span> sizes<span class="op">=</span><span class="st">&quot;32x32&quot;</span> href<span class="op">=</span><span class="st">&quot;./favicon-32x32.png&quot;</span><span class="op">&gt;</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="op">&lt;</span>link rel<span class="op">=</span><span class="st">&quot;icon&quot;</span> type<span class="op">=</span><span class="st">&quot;image/png&quot;</span> sizes<span class="op">=</span><span class="st">&quot;16x16&quot;</span> href<span class="op">=</span><span class="st">&quot;./favicon-16x16.png&quot;</span><span class="op">&gt;</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="op">&lt;</span>link rel<span class="op">=</span><span class="st">&quot;manifest&quot;</span> href<span class="op">=</span><span class="st">&quot;./site.webmanifest&quot;</span><span class="op">&gt;</span></span></code></pre></div>
 <ol start="6" type="1">
 <li>Edited the link tags in <code>pam/www/site.webmanifest</code> to
 make them relative as well by prepending a dot to the <code>src</code>
 path like this. Note that the original was not not formatted, I
 formatted here to make it easier to read.</li>
 </ol>
-<div class="sourceCode" id="cb10"><pre
-class="sourceCode json"><code class="sourceCode json"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;name&quot;</span><span class="er">:</span> <span class="st">&quot;&quot;</span><span class="er">,</span></span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;short_name&quot;</span><span class="er">:</span> <span class="st">&quot;&quot;</span><span class="er">,</span></span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;icons&quot;</span><span class="er">:</span> <span class="ot">[</span></span>
-<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span></span>
-<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;src&quot;</span><span class="fu">:</span> <span class="st">&quot;./android-chrome-192x192.png&quot;</span><span class="fu">,</span></span>
-<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;sizes&quot;</span><span class="fu">:</span> <span class="st">&quot;192x192&quot;</span><span class="fu">,</span></span>
-<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;type&quot;</span><span class="fu">:</span> <span class="st">&quot;image/png&quot;</span></span>
-<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">}</span><span class="ot">,</span></span>
-<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span></span>
-<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;src&quot;</span><span class="fu">:</span> <span class="st">&quot;./android-chrome-512x512.png&quot;</span><span class="fu">,</span></span>
-<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;sizes&quot;</span><span class="fu">:</span> <span class="st">&quot;512x512&quot;</span><span class="fu">,</span></span>
-<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;type&quot;</span><span class="fu">:</span> <span class="st">&quot;image/png&quot;</span></span>
-<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>    <span class="fu">}</span></span>
-<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>  <span class="ot">]</span><span class="er">,</span></span>
-<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;theme_color&quot;</span><span class="er">:</span> <span class="st">&quot;#ffffff&quot;</span><span class="er">,</span></span>
-<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;background_color&quot;</span><span class="er">:</span> <span class="st">&quot;#ffffff&quot;</span><span class="er">,</span></span>
-<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;display&quot;</span><span class="er">:</span> <span class="st">&quot;standalone&quot;</span></span>
-<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a><span class="er">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;name&quot;</span><span class="er">:</span> <span class="st">&quot;&quot;</span><span class="er">,</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;short_name&quot;</span><span class="er">:</span> <span class="st">&quot;&quot;</span><span class="er">,</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;icons&quot;</span><span class="er">:</span> <span class="ot">[</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;src&quot;</span><span class="fu">:</span> <span class="st">&quot;./android-chrome-192x192.png&quot;</span><span class="fu">,</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;sizes&quot;</span><span class="fu">:</span> <span class="st">&quot;192x192&quot;</span><span class="fu">,</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;type&quot;</span><span class="fu">:</span> <span class="st">&quot;image/png&quot;</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;src&quot;</span><span class="fu">:</span> <span class="st">&quot;./android-chrome-512x512.png&quot;</span><span class="fu">,</span></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;sizes&quot;</span><span class="fu">:</span> <span class="st">&quot;512x512&quot;</span><span class="fu">,</span></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;type&quot;</span><span class="fu">:</span> <span class="st">&quot;image/png&quot;</span></span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>    <span class="fu">}</span></span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>  <span class="ot">]</span><span class="er">,</span></span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;theme_color&quot;</span><span class="er">:</span> <span class="st">&quot;#ffffff&quot;</span><span class="er">,</span></span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;background_color&quot;</span><span class="er">:</span> <span class="st">&quot;#ffffff&quot;</span><span class="er">,</span></span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;display&quot;</span><span class="er">:</span> <span class="st">&quot;standalone&quot;</span></span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a><span class="er">}</span></span></code></pre></div>
 <h3 id="test-pam">Test PAM</h3>
 <p>Here are the steps to test PAM.</p>
 <ol type="1">
@@ -3619,10 +3710,10 @@ tests</td>
 </table>
 <p><code>TEST_NAME</code> is passed to pytest’s <code>-k</code>, so it
 matches substrings and expressions:</p>
-<div class="sourceCode" id="cb11"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> test-one TEST_NAME=test_password_generator</span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> test-one TEST_NAME=print</span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> test-one TEST_NAME=<span class="st">&#39;load or save&#39;</span></span></code></pre></div>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> test-one TEST_NAME=test_password_generator</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> test-one TEST_NAME=print</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> test-one TEST_NAME=<span class="st">&#39;load or save&#39;</span></span></code></pre></div>
 <p>Both documentation checks run as part of <code>make lint</code>,
 because a documentation defect is invisible in a Markdown preview: a
 broken anchor simply does nothing, and a link to the <em>wrong</em>
@@ -3645,8 +3736,8 @@ testing in the browser</h4>
 interactive debugging, which is particularly useful when a test failure
 is hard to diagnose from the pytest output alone.</p>
 <p>Start the local server if it is not already running:</p>
-<div class="sourceCode" id="cb12"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> run</span></code></pre></div>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> run</span></code></pre></div>
 <p>Then open <a
 href="http://localhost:8081/tests/tests.html">http://localhost:8081/tests/tests.html</a>
 in Chrome or Firefox. The test runner executes immediately and displays
