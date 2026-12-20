@@ -154,11 +154,11 @@ the on-line help is generated.</p>
 </tr>
 <tr>
 <td>Build</td>
-<td><code>2026-12-19 16:37:56 -0800</code></td>
+<td><code>2026-12-19 16:58:13 -0800</code></td>
 </tr>
 <tr>
 <td>GitCommitId</td>
-<td><code>3ce50ea</code></td>
+<td><code>8894a78</code></td>
 </tr>
 <tr>
 <td>GitBranch</td>
@@ -864,8 +864,9 @@ while you are choosing a password is the most useful of these: it is the
 last point at which changing your mind is free.</p>
 <h3 id="pam-vs-mainstream-password-managers">PAM vs mainstream password
 managers</h3>
-<p><em>Analysis: April 2026. Compared against Bitwarden and 1Password as
-representative mainstream alternatives.</em></p>
+<p><em>Analysis: April 2026 (text-records row updated December 2026).
+Compared against Bitwarden and 1Password as representative mainstream
+alternatives.</em></p>
 <p><strong>TL;DR — direct most users to a mainstream product like <a
 href="https://bitwarden.com">Bitwarden</a>.</strong> PAM has no browser
 autofill, which is a dealbreaker for everyday web login use. It excels
@@ -987,9 +988,13 @@ check</td>
 </tr>
 <tr>
 <td>Free-form text records</td>
-<td>Excellent — first-class textarea fields</td>
-<td>Secure notes exist but limited formatting</td>
-<td>PAM wins for general text storage</td>
+<td>Excellent — first-class textarea fields, shown exactly as typed,
+with an optional <a href="#markdown-view">markdown view</a></td>
+<td>Bitwarden: plain-text notes. 1Password: notes rendered as markdown
+by default, which can reformat text that contains markdown
+characters</td>
+<td>PAM matches 1Password on formatting and is safer by default; ahead
+of Bitwarden</td>
 </tr>
 <tr>
 <td>Custom field types</td>
