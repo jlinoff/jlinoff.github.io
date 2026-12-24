@@ -146,7 +146,7 @@ the on-line help is generated.</p>
 </tr>
 <tr>
 <td>Version</td>
-<td><code>2.5.4</code></td>
+<td><code>2.5.6</code></td>
 </tr>
 <tr>
 <td>Bootstrap Version</td>
@@ -154,11 +154,11 @@ the on-line help is generated.</p>
 </tr>
 <tr>
 <td>Build</td>
-<td><code>2026-12-19 16:58:13 -0800</code></td>
+<td><code>2026-12-24 15:40:20 -0800</code></td>
 </tr>
 <tr>
 <td>GitCommitId</td>
-<td><code>8894a78</code></td>
+<td><code>a608602</code></td>
 </tr>
 <tr>
 <td>GitBranch</td>
@@ -960,6 +960,16 @@ and a footer badge, computed locally with no network request</td>
 vault to be synced to the vendor</td>
 <td>Tie on capability, PAM wins on disclosure — the same answer without
 anything leaving the device</td>
+</tr>
+<tr>
+<td>Reading your vault without the app</td>
+<td>Yes — the saved file is the open format; <a
+href="https://github.com/jlinoff/pam-crypt">pam-crypt</a> decrypts it
+offline with a short, readable script</td>
+<td>Export first: plaintext, or encrypted for re-import into the same
+product only</td>
+<td>PAM wins — no lock-in and no plaintext export step (KeePass’s open
+KDBX format offers the same)</td>
 </tr>
 <tr>
 <td>Breach checking</td>
