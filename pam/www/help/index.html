@@ -154,11 +154,11 @@ the on-line help is generated.</p>
 </tr>
 <tr>
 <td>Build</td>
-<td><code>2026-12-26 12:39:03 -0800</code></td>
+<td><code>2026-12-26 12:50:33 -0800</code></td>
 </tr>
 <tr>
 <td>GitCommitId</td>
-<td><code>8cf6caf</code></td>
+<td><code>ec7f8f6</code></td>
 </tr>
 <tr>
 <td>GitBranch</td>
@@ -949,10 +949,14 @@ upgrade.</td>
 <td>Tie — v2 closes the gap; v1 files remain weak until re-saved</td>
 </tr>
 <tr>
-<td>Zero-knowledge architecture</td>
-<td>Inherently — no server ever sees data</td>
-<td>Bitwarden: yes. 1Password: yes</td>
-<td>Tie</td>
+<td>Zero-knowledge architecture (the provider cannot read your
+data)</td>
+<td>Yes, and no provider holds a copy at all: the file stays in your own
+storage</td>
+<td>Yes: vaults are encrypted on your device, but an encrypted copy of
+every user’s vault sits on the provider’s servers</td>
+<td>PAM slightly ahead: no central store of encrypted vaults to
+breach</td>
 </tr>
 <tr>
 <td>Reused password detection</td>
