@@ -154,11 +154,11 @@ the on-line help is generated.</p>
 </tr>
 <tr>
 <td>Build</td>
-<td><code>2026-12-24 15:40:20 -0800</code></td>
+<td><code>2026-12-26 12:39:03 -0800</code></td>
 </tr>
 <tr>
 <td>GitCommitId</td>
-<td><code>a608602</code></td>
+<td><code>8cf6caf</code></td>
 </tr>
 <tr>
 <td>GitBranch</td>
@@ -911,10 +911,12 @@ friction</td>
 </tr>
 <tr>
 <td>Multi-device sync</td>
-<td>File-based — works naturally on iCloud/Dropbox for single users</td>
-<td>Automatic cloud sync</td>
-<td>PAM loses for teams; single-user sync via iCloud/Dropbox works
-naturally</td>
+<td>File-based — one file in iCloud/Dropbox opened on every device;
+works well when one person edits and others read (others can have saving
+turned off)</td>
+<td>Automatic cloud sync with per-item merging</td>
+<td>Tie for one editor; PAM loses when several people edit, because
+simultaneous saves can overwrite each other</td>
 </tr>
 <tr>
 <td>Mobile access</td>
