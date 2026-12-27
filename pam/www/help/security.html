@@ -115,7 +115,17 @@ preference is on the <strong>Administration</strong> tab of Preferences,
 reachable only after unlocking preferences with the prefs password. -
 When HTML rendering is enabled, a persistent <strong>⚠ HTML ON</strong>
 warning badge is shown in the toolbar so users always know they are in a
-mode where HTML fields render live. - The
+mode where HTML fields render live. - Since v2.5.7 the HTML is
+<strong>sanitized with DOMPurify</strong> before it is shown, on screen
+and in printed reports. Scripts, event-handler attributes,
+<code>javascript:</code> URLs and form controls (<code>form</code>,
+<code>input</code>, <code>button</code>, <code>select</code>,
+<code>textarea</code>) are removed; formatting, links and classes are
+kept. DOMPurify is a pinned local copy
+(<code>www/js/purify.min.js</code>). If it ever fails to load, html
+fields are shown as escaped text rather than unsanitized HTML. The same
+sanitizing applies to the Custom About message, which a loaded file’s
+<code>prefs</code> block can also set. - The
 <code>Content-Security-Policy</code> in <code>www/index.html</code>
 blocks the usual script paths. <code>script-src</code> carries no
 <code>'unsafe-inline'</code>, so an injected
@@ -138,11 +148,13 @@ You are not loading PAM files from untrusted URLs.</p>
 <p><strong>Residual risk.</strong> Three items, in decreasing order of
 concern:</p>
 <ol type="1">
-<li><strong>Content injection, not script execution.</strong> Injected
-markup still renders. It can present convincing interface elements — a
-plausible <q>confirm your master password</q> prompt, for example —
-inside a page the user already trusts. The CSP does not prevent this,
-because nothing about it requires script.</li>
+<li><strong>Content injection, not script execution.</strong> Sanitized
+markup still renders. Since v2.5.7 DOMPurify removes form controls, so
+an injected <q>confirm your master password</q> form is no longer
+possible, but formatted text and links remain: a convincing message
+telling the user to visit a lookalike site, for example, inside a page
+the user already trusts. Neither the CSP nor sanitizing prevents that,
+because nothing about it requires script or forms.</li>
 <li><strong>Form submission is constrained as of v2.5.0.</strong>
 <code>form-action 'self'</code> is now in the policy. It was previously
 absent, and unlike most directives <code>form-action</code> does
@@ -160,12 +172,12 @@ against a user loading a file whose provenance they have not
 checked.</li>
 </ol>
 <p><strong>Note on the CSP.</strong> It is a strong mitigation and not a
-guarantee. <code>script-src</code> allows
-<code>https://cdn.jsdelivr.net</code> for the Bootstrap bundle, and that
-host serves arbitrary npm and GitHub content; the allowance is safe here
-only because markup inserted via <code>innerHTML</code> cannot execute
-script tags at all. Do not treat the CSP as licence to relax the
-default.</p>
+guarantee. Since v2.5.7 <code>script-src</code> is <code>'self'</code>
+only. Before that it also allowed <code>https://cdn.jsdelivr.net</code>,
+a host that serves arbitrary npm and GitHub content, because DOMPurify
+was loaded from it (an earlier version of this note wrongly said the
+allowance was for the Bootstrap bundle, which has always been local). Do
+not treat the CSP as licence to relax the default.</p>
 <hr />
 <h2 id="sec-002-master-password-caching">SEC-002 — Master password
 caching</h2>
@@ -271,13 +283,20 @@ Policy</h2>
 <p>PAM sets a <code>Content-Security-Policy</code> meta tag in
 <code>index.html</code>:</p>
 <pre><code>default-src &#39;self&#39;;
-script-src &#39;self&#39; https://cdn.jsdelivr.net;
+script-src &#39;self&#39;;
 style-src &#39;self&#39;;
 img-src &#39;self&#39; data:;
-font-src &#39;self&#39;</code></pre>
+font-src &#39;self&#39;;
+connect-src &#39;self&#39; https://api.pwnedpasswords.com;
+form-action &#39;self&#39;</code></pre>
 <p>This prevents loading of scripts, styles, and resources from
-untrusted origins. The <code>cdn.jsdelivr.net</code> exception covers
-the DOMPurify library used for HTML sanitization.</p>
+untrusted origins. Since v2.5.7 there is no exception in
+<code>script-src</code>: DOMPurify, previously loaded from
+<code>cdn.jsdelivr.net</code>, is a pinned local copy. The only external
+host the page may contact is the Have I Been Pwned range API, and only
+for the optional breach check. Unit tests assert
+<code>script-src</code>, <code>connect-src</code> and
+<code>form-action</code> exactly.</p>
 <hr />
 <h2 id="reporting-security-issues">Reporting security issues</h2>
 <p>This is an open-source personal password manager. If you find a

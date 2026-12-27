@@ -136,6 +136,7 @@ which modules import which (arrows point from importer to importee).</p>
 │   ├── prefs-model.js  (pure data: getDefaultPrefs, VALID_FIELD_TYPES, hashPrefsPassword)
 │   ├── field.js        (record field rendering + editing)
 │   │   └── markdown.js (escape-first markdown renderer for the textarea view toggle)
+│   ├── purify.min.js   (DOMPurify 3.5.2, pinned local copy; loaded by index.html as a classic script)
 │   ├── save.js         (file save)
 │   ├── load.js         (file load)
 │   └── main.js         ← circular (updateHtmlRenderingIndicator)
@@ -456,6 +457,12 @@ directly.</p>
 <p><strong>No new npm runtime dependencies.</strong> The Shai-Hulud
 supply chain incident (Sept–Nov 2025, 500–796 packages compromised)
 established this as a hard constraint for all phases.</p>
+<p><strong>No third-party script origins.</strong> Since v2.5.7
+<code>script-src</code> is <code>'self'</code>. Third-party code
+(Bootstrap, DOMPurify) is served from PAM’s own origin. DOMPurify is
+committed as an unmodified, pinned copy of the npm package’s
+<code>dist/purify.min.js</code>, with its licenses, and is updated only
+deliberately. The unit tests check its version.</p>
 <p><strong>pylint 10.00/10</strong> on all Python files, enforced by
 <code>make lint</code>.</p>
 <p><strong>jshint clean</strong> on all JS files under
